@@ -97,8 +97,8 @@
       "dependencies": [
         "F02"
       ],
-      "status": "not_started",
-      "state": "not_started",
+      "status": "done",
+      "state": "passing",
       "verification": "python -m pytest backend/tests/test_qdrant_repo.py",
       "layers": [
         {
@@ -117,7 +117,7 @@
           "repair": "Adjust heading-aware chunk boundaries or RRF top-k fusion so SOP and error-code queries rank target chunks in top 3."
         }
       ],
-      "evidence": ""
+      "evidence": "All 3 layers + check-arch passed at 2026-12-01T16:29:05Z (commit: 01c1d15) via scripts/verify-feature.sh F04"
     },
     {
       "id": "F05",
