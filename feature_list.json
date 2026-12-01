@@ -67,8 +67,8 @@
       "dependencies": [
         "F02"
       ],
-      "status": "not_started",
-      "state": "not_started",
+      "status": "done",
+      "state": "passing",
       "verification": "python -m pytest backend/tests/test_duckdb_repo.py",
       "layers": [
         {
@@ -87,7 +87,7 @@
           "repair": "Verify MoM trend, failure rate breakdown, and window function queries return accurate metrics against seeded DuckDB data."
         }
       ],
-      "evidence": ""
+      "evidence": "All 3 layers + check-arch passed at 2026-12-01T16:14:06Z (commit: 0e9ca97) via scripts/verify-feature.sh F03"
     },
     {
       "id": "F04",

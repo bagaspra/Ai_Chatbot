@@ -16,7 +16,7 @@ Quality scorecard across product domains and architectural layers for the **AI-P
 |---|---|---|---|---|---|---|---|
 | Harness & Repo Governance | Setup | **A** | Passing (`init.sh`, validators) | High | Stable | Complete | 2026-12-01 |
 | Data & Document Seeding | `F02` | **A** | Passing (`test_seed_data.py` 3/3, `--verify` clean) | High | Stable | 15,200 rows + 3 multi-format docs complete | 2026-12-01 |
-| Structured SQL Analytics (`DuckDB`) | `F03` | **D** | Not started | High | Pending | Planned after `F02` | 2026-12-01 |
+| Structured SQL Analytics (`DuckDB`) | `F03` | **A** | Passing (`test_duckdb_repo.py` 15/15, `test_duckdb_analytics.py` 3/3) | High | Stable | Read-only guardrails, schema grounding & OLAP complete | 2026-12-01 |
 | Hybrid Document RAG (`Qdrant + FastEmbed`) | `F04` | **D** | Not started | High | Pending | Planned after `F02` | 2026-12-01 |
 | ReAct Investigation Agent (`LangGraph`) | `F05` | **D** | Not started | High | Pending | Planned after `F03`, `F04` | 2026-12-01 |
 | Streaming Chat & Sources API (`FastAPI`) | `F01`, `F06` | **B** | `F01` passing (`test_health.py` 3/3); `F06` pending | High | Stable | `/api/health` + config ready; SSE routes in `F06` | 2026-12-01 |
@@ -31,11 +31,16 @@ Quality scorecard across product domains and architectural layers for the **AI-P
 | Frontend UI | `frontend/` | **B** | Automated (`make check-arch` PASS) | Never imports DB/LLM SDKs or secrets | 2026-12-01 |
 | HTTP & SSE API | `backend/app/api/` | **B** | Automated (`make check-arch` PASS) | Thin transport only; no raw SQL or FastEmbed calls | 2026-12-01 |
 | Agent & Tools | `backend/app/agent/` | **D** | Automated (`make check-arch`) | Single ReAct `StateGraph`, 3 tools, bounded retries | 2026-12-01 |
-| Data Repositories | `backend/app/data/` | **D** | Automated (`make check-arch`) | Read-only DuckDB for agent; zero `fastapi`/`langgraph` imports | 2026-12-01 |
+| Data Repositories | `backend/app/data/` | **B** | Automated (`make check-arch` PASS) | Read-only DuckDB ready; Qdrant Hybrid RAG next (`F04`) | 2026-12-01 |
 
 ---
 
 ## Change History
+
+### 2026-12-01 (Session F03)
+- **Changes:** Implemented `F03` (`DuckDB Read-Only Analytical Repository & SQL Guardrails`): `backend/app/data/duckdb_repo.py`, `test_duckdb_repo.py` (15 tests), and `test_duckdb_analytics.py` (3 Category A–C OLAP tests). Evaluator Rubric grades: Correctness `A`, Arch Compliance `A`, Test Coverage `A`, Verification Evidence `A`, Clean State `A`.
+- **Domains promoted:** `Structured SQL Analytics (DuckDB)` (`D` -> `A`), `Data Repositories` layer (`D` -> `B`).
+- **Next review trigger:** Completion of Feature `F04`.
 
 ### 2026-12-01 (Session F02)
 - **Changes:** Implemented `F02` (`Operational Dataset & Multi-Format SOP Document Seeding`): deterministic 15,200-row Payment Gateway transaction dataset (`CSV` + `XLSX`) with calibrated Nov 12–26 `BANK_BCA_VA` (`GW_TIMEOUT_504`) anomaly plus Bahasa Indonesia `PDF`, `DOCX`, and `TXT` operational documents. Evaluator Rubric grades: Correctness `A`, Arch Compliance `A`, Test Coverage `A`, Verification Evidence `A`, Clean State `A`.
