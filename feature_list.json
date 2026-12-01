@@ -188,8 +188,8 @@
       "dependencies": [
         "F06"
       ],
-      "status": "not_started",
-      "state": "not_started",
+      "status": "done",
+      "state": "passing",
       "verification": "cd frontend && npm run check && npm test && npm run build",
       "layers": [
         {
@@ -208,7 +208,7 @@
           "repair": "Resolve client/server component boundary issues or missing shadcn/Recharts imports during next build."
         }
       ],
-      "evidence": ""
+      "evidence": "All 3 layers + check-arch passed at 2026-12-01T17:19:22Z (commit: fb71e63) via scripts/verify-feature.sh F07"
     },
     {
       "id": "F08",

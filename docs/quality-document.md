@@ -20,7 +20,7 @@ Quality scorecard across product domains and architectural layers for the **AI-P
 | Hybrid Document RAG (`Qdrant + FastEmbed`) | `F04` | **A** | Passing (`test_qdrant_repo.py` 4/4, `test_rag_recall.py` 5/5) | High | Stable | Local Dense+BM25 RRF hybrid search & heading-aware chunking complete | 2026-12-01 |
 | ReAct Investigation Agent (`LangGraph`) | `F05` | **A** | Passing (`test_agent_graph.py` 9/9, `test_agent_integration.py` 2/2 incl. live DeepSeek) | High | Stable | Single ReAct graph, 3 tools, bounded retries & SqliteSaver memory complete | 2026-12-01 |
 | Streaming Chat & Sources API (`FastAPI`) | `F01`, `F06` | **A** | Passing (`test_health.py` 3/3, `test_api_sse.py` 2/2, `test_api_sources.py` 3/3, `e2e/test_chat_flow.py` 1/1) | High | Stable | Health, SSE chat stream, thread history & safe source upload complete | 2026-12-01 |
-| Interactive Analytics UI (`Next.js`) | `F01`, `F07`, `F08` | **B** | `F01` passing (`tsc`, `eslint`, `test`, `build`); `F07-F08` pending | High | Stable | Base workspace shell ready; chat stream in `F07` | 2026-12-01 |
+| Interactive Analytics UI (`Next.js`) | `F01`, `F07`, `F08` | **B** | `F01` & `F07` passing (`tsc`, `eslint`, `7/7` tests, `next build`); `F08` pending | High | Stable | Streaming chat, Evidence Trace & Recharts complete; Data Explorer drawer in `F08` | 2026-12-02 |
 
 ---
 
@@ -28,7 +28,7 @@ Quality scorecard across product domains and architectural layers for the **AI-P
 
 | Layer | Path | Grade | Boundary Enforcement | Key Invariant | Last Updated |
 |---|---|---|---|---|---|
-| Frontend UI | `frontend/` | **B** | Automated (`make check-arch` PASS) | Never imports DB/LLM SDKs or secrets | 2026-12-01 |
+| Frontend UI | `frontend/` | **A** | Automated (`make check-arch` PASS) | Never imports DB/LLM SDKs or secrets; SSE chat + Recharts + Evidence Trace verified | 2026-12-02 |
 | HTTP & SSE API | `backend/app/api/` | **A** | Automated (`make check-arch` PASS) | Thin transport only; no raw SQL or FastEmbed calls | 2026-12-01 |
 | Agent & Tools | `backend/app/agent/` | **A** | Automated (`make check-arch` PASS) | Single ReAct `StateGraph`, 3 tools, bounded retries | 2026-12-01 |
 | Data Repositories | `backend/app/data/` | **A** | Automated (`make check-arch` PASS) | DuckDB read-only SQL & Qdrant Local FastEmbed Hybrid RAG complete | 2026-12-01 |
@@ -36,6 +36,11 @@ Quality scorecard across product domains and architectural layers for the **AI-P
 ---
 
 ## Change History
+
+### 2026-12-02 (Session F07)
+- **Changes:** Implemented `F07` (`Next.js Chat Workspace, Evidence Trace & Interactive Charts`): incremental SSE client (`sse-parser.mjs`, `api-client.ts`), `ChatWorkspace`, `StarterPrompts` (Categories A–E), IME-safe auto-growing `ChatComposer`, `EvidenceTrace`, `AnalyticsChart` (Recharts), `ThreadSidebar` / `MobileHistoryDrawer`, and `sse-parser.test.mjs` (`7/7` total frontend tests). Evaluator Rubric grades: Correctness `A`, Arch Compliance `A`, Test Coverage `A`, Verification Evidence `A`, Clean State `A`.
+- **Domains promoted:** `Frontend UI` layer (`B` -> `A`); `Interactive Analytics UI` updated with `F07` passing (`F08` Data Explorer remaining).
+- **Next review trigger:** Completion of Feature `F08`.
 
 ### 2026-12-01 (Session F06)
 - **Changes:** Implemented `F06` (`FastAPI SSE Streaming & Knowledge Source API`): `backend/app/api/{schemas,deps,chat,sources}.py`, lifespan wiring in `main.py`, `test_api_sse.py` (2 tests), `test_api_sources.py` (3 tests), and `e2e/test_chat_flow.py` (1 E2E test). Evaluator Rubric grades: Correctness `A`, Arch Compliance `A`, Test Coverage `A`, Verification Evidence `A`, Clean State `A`.
