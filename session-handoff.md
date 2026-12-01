@@ -2,38 +2,37 @@
 
 ## Last Updated
 
-- **Timestamp:** 2026-12-02 00:20 WIB
-- **Branch / Commit:** `main` (Feature `F07` verified & committed)
+- **Timestamp:** 2026-12-02 04:32 WIB
+- **Branch / Commit:** `main` (All Features `F01`–`F08` verified & committed)
 
 ## Current Objective
 
-- **Goal:** Complete Feature `F07` (`Next.js Chat Workspace, Evidence Trace & Interactive Charts`) and leave a clean, restartable baseline for the final Feature `F08`.
-- **Current status:** `F01`–`F07` are `passing` (`VCR = 7/7 = 1.00`); `0` active features; only `F08` remains.
+- **Goal:** Complete final Feature `F08` (`Data Explorer Drawer, 3-Layer Hybrid Evaluation Suite & Demo Polish`) and deliver a 100% verified, interview-ready repository.
+- **Current status:** `F01`–`F08` are all `passing` (`VCR = 8/8 = 1.00`); `0` active features.
 
 ## Completed This Session
 
-- [x] Consulted `modern-web-guidance` (`accordion`, `ime-safe-enter-submit`, `form-fields-automatically-fit-contents`, `responsive-table`, `navigation-drawer`) and applied modern HTML/CSS/JS patterns with cross-browser fallbacks.
-- [x] Implemented incremental SSE parser, turn reducer, and chart validator (`frontend/src/lib/sse-parser.mjs`) plus typed API client (`api-types.ts`, `api-client.ts`).
-- [x] Built `ChatWorkspace`, `StarterPrompts` (Categories A–E), `ChatComposer`, `MarkdownContent`, `EvidenceTrace`, `AnalyticsChart` (Recharts `bar`/`line`/`pie`), and `ThreadSidebar` / `MobileHistoryDrawer`.
-- [x] Verified `7/7` frontend unit tests, `tsc --noEmit`, `eslint`, and production `next build` via `bash scripts/verify-feature.sh F07` + `bash scripts/clean-state-check.sh .`.
+- [x] Implemented `DataExplorerDialog` (`frontend/src/components/sources/data-explorer-dialog.tsx`) with accessible modal `<dialog>`, tabbed DuckDB schema/sample-row inspector, Qdrant document index viewer, and live file upload form (`GET /POST /api/sources`).
+- [x] Created 15-question Golden Dataset (`backend/tests/eval/golden_dataset.json`, Categories A–E) and `backend/scripts/evaluate_system.py` (`--mode deterministic` & `--mode full`), verified by `backend/tests/test_eval_suite.py` (`3/3`).
+- [x] Executed live 3-Layer Hybrid Evaluation (`docs/eval_results.json`): `100%` Reference & Live SQL Valid Rate, `100%` Live Fact Match (`15/15`), `100%` Hit Rate@5 with `0.9167` Hybrid MRR (`+0.0278` over Dense), `1.000` Faithfulness, and `1.000` Completeness.
+- [x] Finalized root `README.md` with architecture diagram, design trade-offs, quantitative evaluation table, Quick Start, and live demo walkthrough.
+- [x] Passed `bash scripts/verify-feature.sh F08` and `bash scripts/clean-state-check.sh .`.
 
 ## Verification Evidence
 
 | Check | Command | Result | Notes |
 |---|---|---|---|
-| F07 Layer 1 | `cd frontend && npm run check && npm run lint` | `PASS` | 0 TypeScript errors, 0 ESLint errors |
-| F07 Layer 2 | `cd frontend && npm test` | `PASS (7/7)` | SSE chunk/CRLF parser, turn reducer & chart validator verified |
-| F07 Layer 3 | `cd frontend && npm run build` | `PASS` | Production Next.js 15.5 static/client bundle compiled cleanly |
-| Clean State | `bash scripts/clean-state-check.sh .` | `PASS (5/5)` | `init.sh` + `check-arch.sh` (`ARCH-004` clean) + hygiene verified |
+| F08 Layer 1 | `python -m ruff check backend && cd frontend && npm run check` | `PASS` | 0 ruff errors, 0 TypeScript errors |
+| F08 Layer 2 | `python -m pytest backend/tests && python -m backend.scripts.evaluate_system --mode deterministic && cd frontend && npm test` | `PASS` | `53/53` backend tests, deterministic eval, `7/7` frontend tests |
+| F08 Layer 3 | `python -m backend.scripts.evaluate_system --mode full && bash ./init.sh` | `PASS` | Live 15-question DeepSeek eval + Judge (`1.000` Faithfulness) + full `next build` |
+| Clean State | `bash scripts/clean-state-check.sh .` | `PASS (5/5)` | All 5 clean-state & secret-hygiene dimensions verified |
 
 ## Files
 
-- `frontend/package.json`, `frontend/package-lock.json`
-- `frontend/src/app/{globals.css,page.tsx}`
-- `frontend/src/lib/{workspace-meta.mjs,sse-parser.mjs,api-types.ts,api-client.ts}`
-- `frontend/src/components/{chat/*,evidence/evidence-trace.tsx,charts/analytics-chart.tsx}`
-- `frontend/tests/sse-parser.test.mjs`, `frontend/ARCHITECTURE.md`
-- `feature_list.json`, `PROGRESS.md`, `session-handoff.md`, `docs/quality-document.md`
+- `frontend/src/components/sources/data-explorer-dialog.tsx`
+- `frontend/src/components/chat/chat-workspace.tsx`, `frontend/src/app/globals.css`, `frontend/src/lib/{api-types.ts,api-client.ts}`
+- `backend/app/data/qdrant_repo.py`, `backend/tests/eval/golden_dataset.json`, `backend/scripts/evaluate_system.py`, `backend/tests/test_eval_suite.py`
+- `docs/eval_results.json`, `README.md`, `frontend/ARCHITECTURE.md`, `feature_list.json`, `PROGRESS.md`, `session-handoff.md`, `docs/quality-document.md`
 
 ## Blockers
 
@@ -41,10 +40,9 @@
 
 ## Next Session
 
-1. Read `AGENTS.md`, `PROGRESS.md`, and `feature_list.json`.
-2. Run `./init.sh` to confirm green baseline.
-3. Activate final Feature `F08` (`Data Explorer Drawer, 3-Layer Hybrid Evaluation Suite & Demo Polish`).
+1. Launch backend (`uvicorn backend.app.main:app --reload --port 8000`) and frontend (`cd frontend && npm run dev`) for live presentation.
+2. Push to GitHub (`git push origin main`) when ready, and rotate `DEEPSEEK_API_KEY` post-demo.
 
 ## Recommended Next Step
 
-- Execute Feature `F08`: add the Data & Knowledge Explorer drawer (`GET /POST /api/sources`), build the 15-question Golden Dataset + `backend/scripts/evaluate_system.py` (`--mode deterministic` & `--mode full`), and write the final `README.md` with evaluation metrics and live demo instructions.
+- Ready for live technical interview demonstration using the Category A–E walkthrough in `README.md`.

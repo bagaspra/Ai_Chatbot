@@ -20,7 +20,8 @@ Quality scorecard across product domains and architectural layers for the **AI-P
 | Hybrid Document RAG (`Qdrant + FastEmbed`) | `F04` | **A** | Passing (`test_qdrant_repo.py` 4/4, `test_rag_recall.py` 5/5) | High | Stable | Local Dense+BM25 RRF hybrid search & heading-aware chunking complete | 2026-12-01 |
 | ReAct Investigation Agent (`LangGraph`) | `F05` | **A** | Passing (`test_agent_graph.py` 9/9, `test_agent_integration.py` 2/2 incl. live DeepSeek) | High | Stable | Single ReAct graph, 3 tools, bounded retries & SqliteSaver memory complete | 2026-12-01 |
 | Streaming Chat & Sources API (`FastAPI`) | `F01`, `F06` | **A** | Passing (`test_health.py` 3/3, `test_api_sse.py` 2/2, `test_api_sources.py` 3/3, `e2e/test_chat_flow.py` 1/1) | High | Stable | Health, SSE chat stream, thread history & safe source upload complete | 2026-12-01 |
-| Interactive Analytics UI (`Next.js`) | `F01`, `F07`, `F08` | **B** | `F01` & `F07` passing (`tsc`, `eslint`, `7/7` tests, `next build`); `F08` pending | High | Stable | Streaming chat, Evidence Trace & Recharts complete; Data Explorer drawer in `F08` | 2026-12-02 |
+| Interactive Analytics UI (`Next.js`) | `F01`, `F07`, `F08` | **A** | Passing (`tsc`, `eslint`, `7/7` tests, `next build`) | High | Stable | Streaming chat, Evidence Trace, Recharts & Data Explorer complete | 2026-12-02 |
+| 3-Layer Hybrid Evaluation & Docs | `F08` | **A** | Passing (`test_eval_suite.py` 3/3, `evaluate_system.py --mode full`) | High | Stable | 15-question Golden Dataset (`100%` Fact Match, `1.000` Faithfulness) & `README.md` complete | 2026-12-02 |
 
 ---
 
@@ -36,6 +37,11 @@ Quality scorecard across product domains and architectural layers for the **AI-P
 ---
 
 ## Change History
+
+### 2026-12-02 (Session F08 — Final Release)
+- **Changes:** Implemented `F08` (`Data Explorer Drawer, 3-Layer Hybrid Evaluation Suite & Demo Polish`): `DataExplorerDialog` (`frontend/src/components/sources/data-explorer-dialog.tsx`), 15-question Golden Dataset (`golden_dataset.json`), `evaluate_system.py` (`--mode deterministic` & `--mode full`), `test_eval_suite.py` (`3/3`), `docs/eval_results.json` (`100%` Fact Match, `0.9167` Hybrid MRR, `1.000` Faithfulness & Completeness), and comprehensive `README.md`. Evaluator Rubric grades: Correctness `A`, Arch Compliance `A`, Test Coverage `A`, Verification Evidence `A`, Clean State `A`.
+- **Domains promoted:** `Interactive Analytics UI (Next.js)` (`B` -> `A`), `3-Layer Hybrid Evaluation & Docs` -> `A` (**All domains & layers now Grade A**).
+- **Next review trigger:** Pre-demo rehearsal or post-interview enhancements.
 
 ### 2026-12-02 (Session F07)
 - **Changes:** Implemented `F07` (`Next.js Chat Workspace, Evidence Trace & Interactive Charts`): incremental SSE client (`sse-parser.mjs`, `api-client.ts`), `ChatWorkspace`, `StarterPrompts` (Categories A–E), IME-safe auto-growing `ChatComposer`, `EvidenceTrace`, `AnalyticsChart` (Recharts), `ThreadSidebar` / `MobileHistoryDrawer`, and `sse-parser.test.mjs` (`7/7` total frontend tests). Evaluator Rubric grades: Correctness `A`, Arch Compliance `A`, Test Coverage `A`, Verification Evidence `A`, Clean State `A`.

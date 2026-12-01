@@ -218,8 +218,8 @@
       "dependencies": [
         "F07"
       ],
-      "status": "in_progress",
-      "state": "active",
+      "status": "done",
+      "state": "passing",
       "verification": "bash ./init.sh",
       "layers": [
         {
@@ -238,7 +238,7 @@
           "repair": "Tune system prompt grounding if Faithfulness or Completeness drops below threshold, and ensure frontend build + init.sh pass cleanly."
         }
       ],
-      "evidence": ""
+      "evidence": "All 3 layers + check-arch passed at 2026-12-01T21:31:04Z (commit: 56ca54b) via scripts/verify-feature.sh F08"
     }
   ]
 }

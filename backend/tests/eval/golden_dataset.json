@@ -1,0 +1,238 @@
+{
+  "benchmark_name": "Neural Operational Analytics 3-Layer Golden Benchmark",
+  "version": "1.0.0",
+  "questions": [
+    {
+      "id": "A1",
+      "category": "A",
+      "category_name": "Data Exploration",
+      "thread_id": "eval-a1",
+      "question": "Berapa total jumlah transaksi dan total nilai nominal transaksi (IDR) pada bulan November 2026?",
+      "expected_tools": ["query_operational_data"],
+      "reference_sql": "SELECT COUNT(*) AS total_tx, SUM(amount_idr) AS total_idr FROM transactions WHERE strftime(tx_date, '%Y-%m') = '2026-11'",
+      "expected_facts": [
+        ["4100", "4.100", "4,100"]
+      ]
+    },
+    {
+      "id": "A2",
+      "category": "A",
+      "category_name": "Data Exploration",
+      "thread_id": "eval-a2",
+      "question": "Bagaimana distribusi jumlah transaksi untuk masing-masing status (SUCCESS, FAILED, PENDING, REFUNDED) selama seluruh periode Agustus hingga November 2026?",
+      "expected_tools": ["query_operational_data"],
+      "reference_sql": "SELECT status, COUNT(*) AS tx_count FROM transactions GROUP BY status ORDER BY tx_count DESC",
+      "expected_facts": [
+        ["14183", "14.183", "14,183"],
+        ["706"],
+        ["172"],
+        ["139"]
+      ]
+    },
+    {
+      "id": "A3",
+      "category": "A",
+      "category_name": "Data Exploration",
+      "thread_id": "eval-a3",
+      "question": "Kanal pembayaran mana yang memiliki volume jumlah transaksi tertinggi secara keseluruhan dan berapa jumlah transaksinya?",
+      "expected_tools": ["query_operational_data"],
+      "reference_sql": "SELECT channel, COUNT(*) AS tx_count FROM transactions GROUP BY channel ORDER BY tx_count DESC",
+      "expected_facts": [
+        ["qris"],
+        ["5713", "5.713", "5,713"]
+      ]
+    },
+    {
+      "id": "B1",
+      "category": "B",
+      "category_name": "Trend & Comparison",
+      "thread_id": "eval-b1",
+      "question": "Bandingkan total jumlah transaksi dan tingkat kegagalan (failure rate dalam persen) antara bulan Oktober 2026 dan November 2026.",
+      "expected_tools": ["query_operational_data"],
+      "reference_sql": "SELECT strftime(tx_date, '%Y-%m') AS month, COUNT(*) AS total_tx, ROUND(100.0 * COUNT(*) FILTER (WHERE status = 'FAILED') / COUNT(*), 2) AS failure_rate_pct FROM transactions WHERE tx_date >= DATE '2026-10-01' GROUP BY 1 ORDER BY 1",
+      "expected_facts": [
+        ["3900", "3.900", "3,900"],
+        ["4100", "4.100", "4,100"],
+        ["3.82", "3,82"],
+        ["7.54", "7,54"]
+      ]
+    },
+    {
+      "id": "B2",
+      "category": "B",
+      "category_name": "Trend & Comparison",
+      "thread_id": "eval-b2",
+      "question": "Bagaimana tren tingkat keberhasilan transaksi (success rate dalam persen) bulanan selama 3 bulan terakhir yaitu September, Oktober, dan November 2026?",
+      "expected_tools": ["query_operational_data"],
+      "reference_sql": "SELECT strftime(tx_date, '%Y-%m') AS month, ROUND(100.0 * COUNT(*) FILTER (WHERE status = 'SUCCESS') / COUNT(*), 2) AS success_rate_pct FROM transactions WHERE tx_date >= DATE '2026-09-01' GROUP BY 1 ORDER BY 1",
+      "expected_facts": [
+        ["93.97", "93,97"],
+        ["94.28", "94,28"],
+        ["90.37", "90,37"]
+      ]
+    },
+    {
+      "id": "B3",
+      "category": "B",
+      "category_name": "Trend & Comparison",
+      "thread_id": "eval-b3",
+      "question": "Kategori transaksi mana yang mengalami kenaikan jumlah transaksi paling tinggi dan kategori mana yang mengalami penurunan jumlah transaksi dari Oktober 2026 ke November 2026?",
+      "expected_tools": ["query_operational_data"],
+      "reference_sql": "SELECT category, COUNT(*) FILTER (WHERE strftime(tx_date, '%Y-%m') = '2026-10') AS oct_tx, COUNT(*) FILTER (WHERE strftime(tx_date, '%Y-%m') = '2026-11') AS nov_tx FROM transactions GROUP BY category ORDER BY (nov_tx - oct_tx) DESC",
+      "expected_facts": [
+        ["top-up & digital", "top-up"],
+        ["travel & ticketing", "travel"]
+      ]
+    },
+    {
+      "id": "C1",
+      "category": "C",
+      "category_name": "Problem Investigation",
+      "thread_id": "eval-c1",
+      "question": "Berdasarkan data transaksi, kanal pembayaran mana yang mengalami lonjakan tingkat kegagalan (failure rate) paling ekstrem pada bulan November 2026 dan berapa persentasenya?",
+      "expected_tools": ["query_operational_data"],
+      "reference_sql": "SELECT channel, COUNT(*) AS total_tx, COUNT(*) FILTER (WHERE status = 'FAILED') AS failed_tx, ROUND(100.0 * COUNT(*) FILTER (WHERE status = 'FAILED') / COUNT(*), 2) AS failure_rate_pct FROM transactions WHERE strftime(tx_date, '%Y-%m') = '2026-11' GROUP BY channel ORDER BY failure_rate_pct DESC",
+      "expected_facts": [
+        ["virtual account"],
+        ["17.01", "17,01"]
+      ]
+    },
+    {
+      "id": "C2",
+      "category": "C",
+      "category_name": "Problem Investigation",
+      "thread_id": "eval-c2",
+      "question": "Pada kanal Virtual Account di bulan November 2026, provider bank apa dan kode error apa yang menjadi penyumbang transaksi FAILED terbesar?",
+      "expected_tools": ["query_operational_data"],
+      "reference_sql": "SELECT provider, error_code, COUNT(*) AS failed_count FROM transactions WHERE status = 'FAILED' AND channel = 'Virtual Account' AND strftime(tx_date, '%Y-%m') = '2026-11' GROUP BY provider, error_code ORDER BY failed_count DESC LIMIT 5",
+      "expected_facts": [
+        ["bank_bca_va"],
+        ["gw_timeout_504"],
+        ["138"]
+      ]
+    },
+    {
+      "id": "C3",
+      "category": "C",
+      "category_name": "Problem Investigation",
+      "thread_id": "eval-c3",
+      "question": "Periksa tren harian transaksi FAILED pada provider BANK_BCA_VA di bulan November 2026: sejak tanggal berapa lonjakan mulai terjadi dan pada tanggal berapa kembali turun normal?",
+      "expected_tools": ["query_operational_data"],
+      "reference_sql": "SELECT tx_date, COUNT(*) FILTER (WHERE status = 'FAILED') AS failed_tx, ROUND(100.0 * COUNT(*) FILTER (WHERE status = 'FAILED') / COUNT(*), 2) AS failure_rate_pct FROM transactions WHERE provider = 'BANK_BCA_VA' AND strftime(tx_date, '%Y-%m') = '2026-11' GROUP BY tx_date ORDER BY tx_date",
+      "expected_facts": [
+        ["12", "2026-11-12"],
+        ["26", "27", "2026-11-26", "2026-11-27"]
+      ]
+    },
+    {
+      "id": "D1",
+      "category": "D",
+      "category_name": "Document-based Questions",
+      "thread_id": "eval-d1",
+      "question": "Berdasarkan dokumen SOP penanganan transaksi gagal, bagaimana langkah penanganan untuk kode error GW_TIMEOUT_504 dan kapan wajib membuka tiket insiden Prioritas 1 (P1)?",
+      "expected_tools": ["search_operational_docs"],
+      "retrieval_query": "langkah penanganan kode error GW_TIMEOUT_504 dan kapan wajib eskalasi tiket P1",
+      "expected_doc": {
+        "source_file": "SOP_Penanganan_Transaksi_Gagal.pdf",
+        "must_contain": "Auto-Reversal"
+      },
+      "expected_facts": [
+        ["auto-reversal"],
+        ["1x24"],
+        ["8%", "8,0%", "5.000", "5000"]
+      ]
+    },
+    {
+      "id": "D2",
+      "category": "D",
+      "category_name": "Document-based Questions",
+      "thread_id": "eval-d2",
+      "question": "Apa perbedaan mekanisme dan target SLA antara prosedur Auto-Reversal dengan Manual Refund menurut SOP?",
+      "expected_tools": ["search_operational_docs"],
+      "retrieval_query": "perbedaan prosedur dan target SLA Auto-Reversal dan Manual Refund",
+      "expected_doc": {
+        "source_file": "SOP_Penanganan_Transaksi_Gagal.pdf",
+        "must_contain": "Manual Refund"
+      },
+      "expected_facts": [
+        ["auto-reversal"],
+        ["1x24"],
+        ["manual refund"],
+        ["3x24"]
+      ]
+    },
+    {
+      "id": "D3",
+      "category": "D",
+      "category_name": "Document-based Questions",
+      "thread_id": "eval-d3",
+      "question": "Berdasarkan dokumen referensi teknis DOC-TECH-008, berapa target SLA tingkat keberhasilan untuk kanal Virtual Account dan QRIS, serta apa penyebab kode error ISSUER_DOWN_502?",
+      "expected_tools": ["search_operational_docs"],
+      "retrieval_query": "DOC-TECH-008 target SLA keberhasilan Virtual Account QRIS dan penyebab ISSUER_DOWN_502",
+      "expected_doc": {
+        "source_file": "Kamus_Kode_Error_dan_SLA_Kanal.docx",
+        "must_contain": "Virtual Account"
+      },
+      "expected_facts": [
+        ["95", "95,0%", "95.0%"],
+        ["96", "96,0%", "96.0%"],
+        ["bank penerbit", "core banking", "downtime"]
+      ]
+    },
+    {
+      "id": "E1",
+      "category": "E",
+      "category_name": "Follow-up & Cross-Source Synthesis",
+      "thread_id": "eval-cat-e-chain",
+      "question": "Hitung tingkat kegagalan (failure rate) kanal Virtual Account di bulan November 2026 dari data transaksi, lalu periksa apakah angka tersebut melampaui ambang batas eskalasi P1 pada dokumen SOP-OPS-014!",
+      "expected_tools": ["query_operational_data", "search_operational_docs"],
+      "reference_sql": "SELECT ROUND(100.0 * COUNT(*) FILTER (WHERE status = 'FAILED') / COUNT(*), 2) AS va_failure_rate_pct FROM transactions WHERE channel = 'Virtual Account' AND strftime(tx_date, '%Y-%m') = '2026-11'",
+      "retrieval_query": "SOP-OPS-014 ambang batas eskalasi P1 failure rate 8%",
+      "expected_doc": {
+        "source_file": "SOP_Penanganan_Transaksi_Gagal.pdf",
+        "must_contain": "8%"
+      },
+      "expected_facts": [
+        ["17.01", "17,01"],
+        ["8%", "8,0%", "8.0%"]
+      ]
+    },
+    {
+      "id": "E2",
+      "category": "E",
+      "category_name": "Follow-up & Cross-Source Synthesis",
+      "thread_id": "eval-cat-e-chain",
+      "question": "Terkait lonjakan pada kanal tersebut, apa akar masalah teknis berdasarkan laporan insiden operasional (sebutkan kode insiden, versi rilis yang bermasalah, dan parameter konfigurasi yang terdampak)?",
+      "expected_tools": ["search_operational_docs"],
+      "retrieval_query": "INC-2026-1112 rilis GW-REL-2026.11.12 parameter max_pool_connections",
+      "expected_doc": {
+        "source_file": "Laporan_Insiden_Operasional_Gateway.txt",
+        "must_contain": "max_pool_connections"
+      },
+      "expected_facts": [
+        ["inc-2026-1112"],
+        ["gw-rel-2026.11.12"],
+        ["max_pool_connections"],
+        ["25"]
+      ]
+    },
+    {
+      "id": "E3",
+      "category": "E",
+      "category_name": "Follow-up & Cross-Source Synthesis",
+      "thread_id": "eval-cat-e-chain",
+      "question": "Pada tanggal berapa hotfix GW-HF-2026.11.27 diterapkan menurut laporan insiden, dan berapa tingkat kegagalan (failure rate) kanal tersebut di data transaksi pada periode 27 hingga 30 November 2026 setelah hotfix?",
+      "expected_tools": ["query_operational_data", "search_operational_docs"],
+      "reference_sql": "SELECT COUNT(*) AS total_tx, COUNT(*) FILTER (WHERE status = 'FAILED') AS failed_tx, ROUND(100.0 * COUNT(*) FILTER (WHERE status = 'FAILED') / COUNT(*), 2) AS post_hotfix_failure_rate_pct FROM transactions WHERE channel = 'Virtual Account' AND tx_date >= DATE '2026-11-27'",
+      "retrieval_query": "hotfix GW-HF-2026.11.27 pemulihan 27 November 2026",
+      "expected_doc": {
+        "source_file": "Laporan_Insiden_Operasional_Gateway.txt",
+        "must_contain": "GW-HF-2026.11.27"
+      },
+      "expected_facts": [
+        ["27 november", "2026-11-27"],
+        ["2.47", "2,47", "4 transaksi", "4 dari 162"]
+      ]
+    }
+  ]
+}

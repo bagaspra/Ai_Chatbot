@@ -2,11 +2,11 @@
 
 ## Current State
 
-- **Last Updated:** 2026-12-02 00:20
-- **Last Commit:** `fb71e63` (`F06` passing) -> committing `F07` passing state | `init.sh` baseline: `passing`
-- **Current Objective:** Completed Feature `F07` (`Next.js Chat Workspace, Evidence Trace & Interactive Charts`); ready for final Feature `F08`
-- **Active Feature:** None (`7` passing: `F01`–`F07`, `0` active — `VCR = 7/7 = 1.00`)
-- **Test Status:** Backend `pytest` (`50` tests: `49` offline + `1` live DeepSeek, `ruff` 0 errors) | Frontend `tsc`, `eslint`, `node --test` (`7/7` passing), and `next build` passing
+- **Last Updated:** 2026-12-02 04:32
+- **Last Commit:** `56ca54b` / `0b62ae9` (`F07` passing) -> committing `F08` final passing state | `init.sh` baseline: `passing`
+- **Current Objective:** Completed Feature `F08` (`Data Explorer Drawer, 3-Layer Hybrid Evaluation Suite & Demo Polish`) — **All 8/8 Features Complete (`VCR = 8/8 = 1.00`)**
+- **Active Feature:** None (`8` passing: `F01`–`F08`, `0` active — `VCR = 8/8 = 1.00`)
+- **Test Status:** Backend `pytest` (`53/53` passing incl. live DeepSeek, `ruff` 0 errors) | 3-Layer Eval (`100%` SQL Valid, `100%` Fact Match, `0.9167` Hybrid MRR, `1.000` Faithfulness & Completeness) | Frontend `tsc`, `eslint`, `node --test` (`7/7` passing), and `next build` passing
 
 ## What's Done
 
@@ -17,22 +17,21 @@
 - [x] **Feature `F04` (`passing`)**: `QdrantHybridRepository` heading-aware chunking + local FastEmbed dense/BM25 RRF hybrid search.
 - [x] **Feature `F05` (`passing`)**: Thin LangGraph single ReAct `StateGraph` (`agent <-> tools`), 3 orthogonal tools, bounded SQL self-correction, and `SqliteSaver` memory.
 - [x] **Feature `F06` (`passing`)**: FastAPI SSE streaming (`POST /api/chat/stream`), thread history (`GET /api/threads`, `GET /api/threads/{thread_id}`), and safe source inspection/upload (`GET /POST /api/sources`).
-- [x] **Feature `F07` (`passing`)**:
-  - Installed `recharts`, `react-markdown`, and `remark-gfm` in `frontend/`.
-  - Implemented `frontend/src/lib/{sse-parser.mjs,api-types.ts,api-client.ts}` with incremental chunk/CRLF-safe SSE frame parsing, pure assistant turn state reducer, and chart payload validation.
-  - Built `EvidenceTrace` (native `<details>` collapsible SQL + citation evidence with container-responsive sticky SQL preview tables), `AnalyticsChart` (`bar`/`line`/`pie` Recharts renderer with fallback guard), `StarterPrompts` (Categories A–E), `MarkdownContent`, `ChatComposer` (IME-safe Enter submit + CSS `field-sizing: content`), `ThreadListContent` & `MobileHistoryDrawer` (top-layer `<dialog>` scroll-snap drawer), and `ChatWorkspace`.
-  - Added `frontend/tests/sse-parser.test.mjs` (`7/7` total frontend tests passing) and verified via `bash scripts/verify-feature.sh F07`.
+- [x] **Feature `F07` (`passing`)**: Next.js streaming analytics workspace, Category A–E starter prompts, IME-safe auto-growing composer, collapsible SQL & Citation Evidence drawer, Recharts renderer, and thread history sidebar.
+- [x] **Feature `F08` (`passing`)**:
+  - Built `DataExplorerDialog` (`frontend/src/components/sources/data-explorer-dialog.tsx`) wired to `GET /api/sources` and `POST /api/sources/upload` (DuckDB schema, date bounds, 5 sample rows, Qdrant indexed document chunks/sections, and live CSV/XLSX/PDF/DOCX/TXT/MD upload).
+  - Created the 15-question Bahasa Indonesia Golden Dataset (`backend/tests/eval/golden_dataset.json`, 3 per Category A–E) and `backend/scripts/evaluate_system.py` (`--mode deterministic` & `--mode full`) plus unit tests (`backend/tests/test_eval_suite.py`).
+  - Enhanced H1 document-title inheritance in `parse_text_chunks` (`qdrant_repo.py`) and full-evidence context in the LLM Judge, achieving **100% Live Fact Match (`15/15`)**, **0.9167 Hybrid MRR (+0.0278 over Dense)**, **1.000 Faithfulness**, and **1.000 Completeness** (`docs/eval_results.json`).
+  - Authored comprehensive interview-ready `README.md` with architecture diagram, ADR rationale, quantitative evaluation scorecard, Quick Start, and live demo script.
 
 ## In Progress
 
-- [ ] None (`WIP=0` at session boundary; ready to activate final Feature `F08` next session).
+- [ ] None (`WIP=0`; all features `F01`–`F08` verified `passing`).
 
 ## Next Steps
 
-1. **Recommended Next Step:** Run `./init.sh` Clock-in check and activate Feature `F08` (`Data Explorer Drawer, 3-Layer Hybrid Evaluation Suite & Demo Polish`).
-2. Build `frontend/src/components/sources/` Data & Knowledge Explorer drawer (table schema viewer, sample rows, indexed documents list, and live CSV/XLSX/PDF/DOCX/TXT upload wired to `/api/sources` & `/api/sources/upload`).
-3. Create the 15-question Golden Dataset (`backend/tests/eval/golden_dataset.json`, 3 per Category A–E) and `backend/scripts/evaluate_system.py` (`--mode deterministic` and `--mode full`) computing Tool Recall, SQL Ground-Truth Fact Match, Qdrant `Hit Rate@5` & `MRR` (Dense vs Hybrid), and RAGAS-inspired `Faithfulness` & `Completeness` via `deepseek-chat`.
-4. Finalize root `README.md` with system architecture, quantitative evaluation scorecard, and 1-command setup/demo guide, then run `bash scripts/verify-feature.sh F08`.
+1. Run Backend (`uvicorn backend.app.main:app --reload --port 8000`) and Frontend (`cd frontend && npm run dev`) for live interview demo.
+2. Push commits to `origin/main` when ready for final submission (`git push origin main`), and rotate `DEEPSEEK_API_KEY` after the interview demo.
 
 ## Blockers
 
@@ -40,15 +39,13 @@
 
 ## Files Modified
 
-- `frontend/package.json`, `frontend/package-lock.json`
-- `frontend/src/app/{globals.css,page.tsx}`
-- `frontend/src/lib/{workspace-meta.mjs,sse-parser.mjs,api-types.ts,api-client.ts}`
-- `frontend/src/components/evidence/evidence-trace.tsx`
-- `frontend/src/components/charts/analytics-chart.tsx`
-- `frontend/src/components/chat/{markdown-content.tsx,starter-prompts.tsx,chat-composer.tsx,thread-sidebar.tsx,chat-workspace.tsx}`
-- `frontend/tests/sse-parser.test.mjs`, `frontend/ARCHITECTURE.md`
-- `feature_list.json`, `PROGRESS.md`, `session-handoff.md`, `docs/quality-document.md`
+- `frontend/src/components/sources/data-explorer-dialog.tsx`
+- `frontend/src/components/chat/chat-workspace.tsx`, `frontend/src/app/globals.css`
+- `frontend/src/lib/{api-types.ts,api-client.ts}`, `frontend/ARCHITECTURE.md`
+- `backend/app/data/qdrant_repo.py`
+- `backend/tests/eval/golden_dataset.json`, `backend/scripts/evaluate_system.py`, `backend/tests/test_eval_suite.py`
+- `docs/eval_results.json`, `README.md`, `feature_list.json`, `PROGRESS.md`, `session-handoff.md`, `docs/quality-document.md`
 
 ## Next Session
 
-- Run `./init.sh` to confirm green baseline, inspect `feature_list.json`, and activate **only `F08`** (`WIP=1`).
+- Repository is 100% feature-complete and restartable via `./init.sh`.

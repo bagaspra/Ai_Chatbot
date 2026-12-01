@@ -286,6 +286,7 @@ def parse_text_chunks(
     raw_lines = [line.strip() for line in raw.splitlines() if line.strip()]
     uses_markdown_headings = any(_MARKDOWN_HEADING_RE.match(line) for line in raw_lines)
 
+    doc_title: str | None = None
     current_heading = file_path.stem.replace("_", " ")
     section_counter = 1
     buffer: list[str] = []
@@ -301,7 +302,14 @@ def parse_text_chunks(
         md_match = _MARKDOWN_HEADING_RE.match(line)
         if md_match:
             _flush()
-            current_heading = md_match.group(2).strip()
+            hashes, heading_text = md_match.group(1), md_match.group(2).strip()
+            if len(hashes) == 1:
+                doc_title = heading_text
+                current_heading = heading_text
+            elif doc_title and doc_title not in heading_text:
+                current_heading = f"{doc_title} — {heading_text}"
+            else:
+                current_heading = heading_text
         elif (
             not uses_markdown_headings
             and _NUMBERED_HEADING_RE.match(line)
