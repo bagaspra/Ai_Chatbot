@@ -128,8 +128,8 @@
         "F03",
         "F04"
       ],
-      "status": "not_started",
-      "state": "not_started",
+      "status": "done",
+      "state": "passing",
       "verification": "python -m pytest backend/tests/test_agent_graph.py",
       "layers": [
         {
@@ -148,7 +148,7 @@
           "repair": "Ensure combined SQL + RAG investigation produces grounded numbers and citations without exceeding recursion limits."
         }
       ],
-      "evidence": ""
+      "evidence": "All 3 layers + check-arch passed at 2026-12-01T16:38:43Z (commit: ee523bd) via scripts/verify-feature.sh F05"
     },
     {
       "id": "F06",

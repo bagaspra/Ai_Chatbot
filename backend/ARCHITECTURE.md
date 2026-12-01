@@ -12,6 +12,10 @@ Modular monolith Python (`FastAPI`) service providing SSE chat orchestration, re
   - `qdrant_repo.py`: Heading-aware PDF/DOCX/TXT chunker and Qdrant Local + FastEmbed (`dense` multilingual + `bm25` sparse RRF) hybrid search.
   - **Constraint:** `backend/app/data/` **MUST NOT** import `fastapi` or `langgraph`.
 - `backend/app/agent/` — Thin `LangGraph` cyclic `StateGraph` (`agent <-> tools`) powered by `deepseek-chat`, `SqliteSaver` checkpointer, and the 3 tools (`query_operational_data`, `search_operational_docs`, `generate_chart`).
+  - `tools.py`: 3 orthogonal tools using `response_format="content_and_artifact"` (compact JSON `content` for the LLM, full structured `artifact` for SSE `sql_trace` / `doc_citation` / `chart` events in `F06`).
+  - `graph.py`: `build_agent_graph()` with bounded SQL self-correction (max 3 failed SQL calls per user turn, then `SQL_RETRY_LIMIT_REACHED`) and a tool-round cap (default 6) that forces tool-free final synthesis instead of `GraphRecursionError`.
+  - `prompts.py`: Bahasa Indonesia system prompt grounded in live DuckDB schema + indexed document sections, with mandatory `[Sumber: ...]` citation format.
+  - `runtime.py`: composition root (`create_agent_runtime()`) wiring settings, repositories (idempotent first-run ingestion), `ChatOpenAI` → `DEEPSEEK_BASE_URL`, and `SqliteSaver`; all dependencies injectable for offline tests.
 - `backend/app/api/` — Thin FastAPI routers (`/api/health`, `/api/chat/stream`, `/api/threads`, `/api/sources`).
   - **Constraint:** `backend/app/api/` **MUST NOT** execute raw `duckdb.connect` queries or instantiate `fastembed` models directly.
 - `backend/scripts/` — Deterministic dataset & document seed CLI (`seed_data.py`).

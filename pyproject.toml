@@ -10,6 +10,10 @@ testpaths = ["backend/tests"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 pythonpath = ["."]
+filterwarnings = [
+    "ignore::pydantic.warnings.PydanticDeprecatedSince211:langchain_core.*",
+    "ignore:The model sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2 now uses mean pooling:UserWarning",
+]
 
 [tool.ruff]
 line-length = 100
