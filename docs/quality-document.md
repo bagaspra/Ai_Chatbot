@@ -15,7 +15,7 @@ Quality scorecard across product domains and architectural layers for the **AI-P
 | Domain | Feature IDs | Grade | Verification | Agent Legibility | Test Stability | Key Gaps / Status | Last Updated |
 |---|---|---|---|---|---|---|---|
 | Harness & Repo Governance | Setup | **A** | Passing (`init.sh`, validators) | High | Stable | Complete | 2026-12-01 |
-| Data & Document Seeding | `F02` | **D** | Not started | High (spec in `docs/architecture.md`) | Pending | Planned after `F01` | 2026-12-01 |
+| Data & Document Seeding | `F02` | **A** | Passing (`test_seed_data.py` 3/3, `--verify` clean) | High | Stable | 15,200 rows + 3 multi-format docs complete | 2026-12-01 |
 | Structured SQL Analytics (`DuckDB`) | `F03` | **D** | Not started | High | Pending | Planned after `F02` | 2026-12-01 |
 | Hybrid Document RAG (`Qdrant + FastEmbed`) | `F04` | **D** | Not started | High | Pending | Planned after `F02` | 2026-12-01 |
 | ReAct Investigation Agent (`LangGraph`) | `F05` | **D** | Not started | High | Pending | Planned after `F03`, `F04` | 2026-12-01 |
@@ -36,6 +36,11 @@ Quality scorecard across product domains and architectural layers for the **AI-P
 ---
 
 ## Change History
+
+### 2026-12-01 (Session F02)
+- **Changes:** Implemented `F02` (`Operational Dataset & Multi-Format SOP Document Seeding`): deterministic 15,200-row Payment Gateway transaction dataset (`CSV` + `XLSX`) with calibrated Nov 12–26 `BANK_BCA_VA` (`GW_TIMEOUT_504`) anomaly plus Bahasa Indonesia `PDF`, `DOCX`, and `TXT` operational documents. Evaluator Rubric grades: Correctness `A`, Arch Compliance `A`, Test Coverage `A`, Verification Evidence `A`, Clean State `A`.
+- **Domains promoted:** `Data & Document Seeding` (`D` -> `A`).
+- **Next review trigger:** Completion of Feature `F03`.
 
 ### 2026-12-01 (Session F01)
 - **Changes:** Implemented `F01` (`Monorepo Scaffold, Configuration & Health Endpoint`): FastAPI config & `/api/health` + Next.js 15.5 Tailwind/shadcn workspace shell. Evaluator Rubric grades: Correctness `A`, Arch Compliance `A`, Test Coverage `A`, Verification Evidence `A`, Clean State `A`.

@@ -1,0 +1,32 @@
+# Laporan Insiden Operasional Gateway (INC-2026-1112)
+
+## 1. Ringkasan Eksekutif Insiden
+Pada periode 12 November 2026 hingga 26 November 2026, terjadi lonjakan signifikan tingkat
+kegagalan transaksi (failure rate) pada kanal Virtual Account, khususnya pada provider mitra
+BANK_BCA_VA dan kategori transaksi Bill Payment. Insiden ini menurunkan tingkat keberhasilan
+transaksi perusahaan secara keseluruhan pada bulan November 2026 dibandingkan bulan Oktober 2026.
+
+## 2. Kronologi dan Waktu Kejadian
+- 12 November 2026 (08:00 WIB): Rilis pembaruan routing gateway versi GW-REL-2026.11.12
+  diterapkan ke klaster produksi untuk adapter Virtual Account BANK_BCA_VA.
+- 12 November 2026 (09:15 WIB): Monitoring mencatat lonjakan kode error GW_TIMEOUT_504 disertai
+  peningkatan latensi rata-rata melampaui 9.000 ms pada kanal Virtual Account.
+- 14 November 2026 – 25 November 2026: Kegagalan terkonsentrasi pada kategori Bill Payment
+  melalui BANK_BCA_VA; mekanisme retry otomatis yang agresif turut memicu error sekunder
+  RATE_LIMIT_429 pada jam sibuk (09:00–18:00 WIB).
+- 26 November 2026 (22:30 WIB): Tim Payment Engineering mengidentifikasi bug kebocoran koneksi
+  pada parameter max_pool_connections adapter BANK_BCA_VA di rilis GW-REL-2026.11.12.
+- 27 November 2026 (00:10 WIB): Hotfix GW-HF-2026.11.27 diterapkan; tingkat kegagalan Virtual
+  Account kembali normal di bawah 4% sejak 27 November 2026 hingga akhir bulan.
+
+## 3. Analisis Akar Masalah (Root Cause Analysis)
+1. Penyebab Utama: Konfigurasi max_pool_connections pada rilis GW-REL-2026.11.12 secara tidak
+   sengaja turun dari 200 menjadi 25 koneksi untuk adapter BANK_BCA_VA, menyebabkan antrean
+   permintaan dan error GW_TIMEOUT_504 terutama pada transaksi Bill Payment bernilai besar.
+2. Faktor Penguat: Tidak aktifnya circuit breaker pada layanan retry menyebabkan retry storm
+   yang memunculkan kode error sekunder RATE_LIMIT_429.
+
+## 4. Tindakan Mitigasi dan Kepatuhan SOP
+- Seluruh transaksi GW_TIMEOUT_504 yang terindikasi suspect debit diproses sesuai SOP-OPS-014
+  Bagian 3.2 melalui mekanisme Auto-Reversal dalam SLA 1x24 jam.
+- Penambahan alert otomatis apabila failure rate kanal melampaui 8% selama 15 menit berturut-turut.

@@ -2,34 +2,34 @@
 
 ## Last Updated
 
-- **Timestamp:** 2026-12-01 23:00 WIB
-- **Branch / Commit:** `main` (Feature `F01` verified & committed)
+- **Timestamp:** 2026-12-01 23:08 WIB
+- **Branch / Commit:** `main` (Feature `F02` verified & committed)
 
 ## Current Objective
 
-- **Goal:** Complete Feature `F01` (`Monorepo Scaffold, Configuration & Health Endpoint`) and leave clean restartable baseline for `F02`.
-- **Current status:** `F01` is `passing` (`VCR = 1/1 = 1.00`); `0` active features.
+- **Goal:** Complete Feature `F02` (`Operational Dataset & Multi-Format SOP Document Seeding`) and leave clean restartable baseline for `F03`.
+- **Current status:** `F01`, `F02` are `passing` (`VCR = 2/2 = 1.00`); `0` active features.
 
 ## Completed This Session
 
-- [x] Provisioned Python 3.11 `.venv` and installed all dependencies in `requirements.txt`.
-- [x] Built modular FastAPI foundation (`backend/app/core/config.py`, `backend/app/api/health.py`, `backend/app/main.py`, `.env.example`) + `backend/tests/test_health.py` (`3/3` tests passing, `ruff` clean).
-- [x] Scaffolded `frontend/` with Next.js 15.5, TypeScript, Tailwind CSS, and `shadcn/ui` primitives + `frontend/tests/config.test.mjs` (`check`, `lint`, `test`, and `build` passing).
-- [x] Passed `bash scripts/verify-feature.sh F01` and `bash scripts/clean-state-check.sh .`.
+- [x] Implemented deterministic generator `backend/scripts/seed_data.py` (`SEED_VALUE=20261201`) with `--verify` flag.
+- [x] Generated structured datasets (`data/raw/transactions.csv` with `15,200` rows, `data/raw/monthly_kpi_summary.xlsx`) with calibrated `BANK_BCA_VA` (`GW_TIMEOUT_504`) anomaly (`2026-11-12`–`2026-11-26`, Oct fail `3.82%` -> Nov fail `7.54%`, Nov VA fail `17.01%`).
+- [x] Generated 3 multi-format Bahasa Indonesia documents (`PDF`, `DOCX`, `TXT`) aligned with the planted anomaly for Categories D & E.
+- [x] Added `backend/tests/test_seed_data.py` and passed `bash scripts/verify-feature.sh F02` + `bash scripts/clean-state-check.sh .`.
 
 ## Verification Evidence
 
 | Check | Command | Result | Notes |
 |---|---|---|---|
-| F01 Layer 1 | `python -m compileall -q backend && cd frontend && npm run check` | `PASS` | `ruff` & `tsc --noEmit` clean |
-| F01 Layer 2 | `python -m pytest backend/tests/test_health.py` | `PASS (3/3)` | Offline health, storage flags & CORS verified |
-| F01 Layer 3 | `cd frontend && npm run build` | `PASS` | Next.js 15.5 static production build succeeded |
+| F02 Layer 1 | `python -m ruff check backend` | `PASS` | 0 lint errors |
+| F02 Layer 2 | `python -m pytest backend/tests/test_seed_data.py` | `PASS (3/3)` | Determinism, schema, anomaly, XLSX & PDF/DOCX/TXT readability verified |
+| F02 Layer 3 | `python -m backend.scripts.seed_data --verify` | `PASS` | 15,200 rows + 3 docs generated & verified under `data/raw/` |
 | Clean State | `bash scripts/clean-state-check.sh .` | `PASS (5/5)` | `init.sh` + `check-arch.sh` + hygiene verified |
 
 ## Files
 
-- `backend/app/core/config.py`, `backend/app/api/health.py`, `backend/app/main.py`, `backend/tests/test_health.py`
-- `frontend/package.json`, `frontend/components.json`, `frontend/src/app/{layout.tsx,globals.css,page.tsx}`, `frontend/src/components/ui/{button,card,badge}.tsx`
+- `backend/scripts/seed_data.py`, `backend/tests/test_seed_data.py`
+- `data/raw/transactions.csv`, `data/raw/monthly_kpi_summary.xlsx`, `data/raw/docs/*`
 - `feature_list.json`, `PROGRESS.md`, `session-handoff.md`, `docs/quality-document.md`
 
 ## Blockers
@@ -40,8 +40,8 @@
 
 1. Read `AGENTS.md`, `PROGRESS.md`, and `feature_list.json`.
 2. Run `./init.sh` to confirm green baseline.
-3. Activate `F02` (`Operational Dataset & Multi-Format SOP Document Seeding`) in `feature_list.json`.
+3. Activate `F03` (`DuckDB Read-Only Analytical Repository & SQL Guardrails`) in `feature_list.json`.
 
 ## Recommended Next Step
 
-- Execute Feature `F02`: implement `backend/scripts/seed_data.py` and `backend/tests/test_seed_data.py` to generate deterministic Payment Gateway CSV/XLSX transactions and Bahasa Indonesia PDF/DOCX/TXT operational documents.
+- Execute Feature `F03`: build `backend/app/data/duckdb_repo.py` with `read_only=True` enforcement, `SELECT`/`WITH` validation, `LIMIT 50` cap, and schema grounding summary, verified by `test_duckdb_repo.py` and `test_duckdb_analytics.py`.

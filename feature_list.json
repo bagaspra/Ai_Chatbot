@@ -37,8 +37,8 @@
       "dependencies": [
         "F01"
       ],
-      "status": "not_started",
-      "state": "not_started",
+      "status": "done",
+      "state": "passing",
       "verification": "python -m pytest backend/tests/test_seed_data.py",
       "layers": [
         {
@@ -57,7 +57,7 @@
           "repair": "Make seed generation idempotent and ensure output files land cleanly under data/raw/."
         }
       ],
-      "evidence": ""
+      "evidence": "All 3 layers + check-arch passed at 2026-12-01T16:07:45Z (commit: 85d91c6) via scripts/verify-feature.sh F02"
     },
     {
       "id": "F03",
