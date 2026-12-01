@@ -105,3 +105,37 @@ export interface HealthResponse {
     qdrant_initialized: boolean;
   };
 }
+
+export interface TableColumnItem {
+  name: string;
+  data_type: string;
+}
+
+export interface TableSourceItem {
+  table_name: string;
+  row_count: number;
+  columns: TableColumnItem[];
+  date_bounds: Record<string, { min: string; max: string }>;
+  enum_values: Record<string, string[]>;
+  sample_rows: Record<string, unknown>[];
+}
+
+export interface DocumentSourceItem {
+  source_file: string;
+  file_type: string;
+  chunk_count: number;
+  sections: string[];
+}
+
+export interface SourcesListResponse {
+  tables: TableSourceItem[];
+  documents: DocumentSourceItem[];
+}
+
+export interface UploadSourceResponse {
+  status: "ingested";
+  source_type: "structured" | "document";
+  filename: string;
+  ingested_tables: Record<string, number>;
+  chunk_count: number;
+}

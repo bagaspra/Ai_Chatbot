@@ -1,10 +1,12 @@
 import type {
   ChatMessage,
   HealthResponse,
+  SourcesListResponse,
   SseFrame,
   ThreadHistoryResponse,
   ThreadListResponse,
   ThreadSummaryItem,
+  UploadSourceResponse,
 } from "./api-types";
 import { createSseParser } from "./sse-parser.mjs";
 import { resolveApiBaseUrl } from "./workspace-meta.mjs";
@@ -44,6 +46,43 @@ export async function fetchThreads(signal?: AbortSignal): Promise<ThreadSummaryI
   } catch {
     return [];
   }
+}
+
+export async function fetchSources(signal?: AbortSignal): Promise<SourcesListResponse> {
+  const res = await fetch(`${getApiBaseUrl()}/api/sources`, {
+    method: "GET",
+    signal,
+    cache: "no-store",
+  });
+  if (!res.ok) {
+    throw new Error(`Gagal memuat daftar sumber pengetahuan (HTTP ${res.status}).`);
+  }
+  return (await res.json()) as SourcesListResponse;
+}
+
+export async function uploadSourceFile(file: File): Promise<UploadSourceResponse> {
+  const formData = new FormData();
+  formData.append("file", file);
+
+  const res = await fetch(`${getApiBaseUrl()}/api/sources/upload`, {
+    method: "POST",
+    body: formData,
+  });
+
+  if (!res.ok) {
+    let detail = `Gagal mengunggah file (HTTP ${res.status}).`;
+    try {
+      const errBody = (await res.json()) as { detail?: string };
+      if (typeof errBody.detail === "string" && errBody.detail.trim()) {
+        detail = errBody.detail;
+      }
+    } catch {
+      // Fallback to HTTP status text
+    }
+    throw new Error(detail);
+  }
+
+  return (await res.json()) as UploadSourceResponse;
 }
 
 export async function fetchThreadMessages(

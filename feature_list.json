@@ -218,8 +218,8 @@
       "dependencies": [
         "F07"
       ],
-      "status": "not_started",
-      "state": "not_started",
+      "status": "in_progress",
+      "state": "active",
       "verification": "bash ./init.sh",
       "layers": [
         {

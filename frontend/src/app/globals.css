@@ -190,6 +190,78 @@ body {
 }
 
 /* --------------------------------------------------------------------------
+ * Modal Dialog Scroll Containment & Explorer Tabs (`dialog`, `tabs` guides)
+ * -------------------------------------------------------------------------- */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.explorer-dialog {
+  width: min(56rem, calc(100dvw - 1.5rem));
+  max-height: min(44rem, calc(100dvh - 2rem));
+  margin: auto;
+  padding: 0;
+  border: 1px solid hsl(var(--border));
+  border-radius: 0.875rem;
+  background-color: hsl(var(--card));
+  color: hsl(var(--card-foreground));
+  box-shadow: 0 24px 48px -12px rgb(0 0 0 / 0.35);
+}
+
+.explorer-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.explorer-dialog::backdrop {
+  background-color: rgb(2 6 23 / 0.55);
+  backdrop-filter: blur(2px);
+}
+
+.explorer-tablist {
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-block-end: 1px solid hsl(var(--border));
+}
+
+.explorer-tablist::-webkit-scrollbar {
+  display: none;
+}
+
+.explorer-tablist [role="tab"] {
+  position: relative;
+  flex: none;
+  padding: 0.65rem 1rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: hsl(var(--muted-foreground));
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.explorer-tablist [role="tab"]:hover {
+  color: hsl(var(--foreground));
+}
+
+.explorer-tablist [role="tab"][aria-selected="true"] {
+  color: hsl(var(--primary));
+}
+
+.explorer-tablist [role="tab"][aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  border-block-end: 3px solid hsl(var(--primary));
+}
+
+/* --------------------------------------------------------------------------
  * Mobile Top-Layer Navigation Drawer (`navigation-drawer` guide)
  * Scroll-snap swipe surface + scroll-driven backdrop fade with @supports gate.
  * -------------------------------------------------------------------------- */

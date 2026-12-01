@@ -8,6 +8,7 @@ import {
   Clock,
   Database,
   FileSearch,
+  FolderOpen,
   Loader2,
   Menu,
   Sparkles,
@@ -22,6 +23,7 @@ import {
   ThreadListContent,
 } from "@/components/chat/thread-sidebar";
 import { EvidenceTrace } from "@/components/evidence/evidence-trace";
+import { DataExplorerDialog } from "@/components/sources/data-explorer-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -46,6 +48,7 @@ export function ChatWorkspace() {
   const [isLoadingThread, setIsLoadingThread] = useState(false);
   const [bannerError, setBannerError] = useState<string | null>(null);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
+  const [explorerOpen, setExplorerOpen] = useState(false);
 
   const abortRef = useRef<AbortController | null>(null);
   const endOfChatRef = useRef<HTMLDivElement | null>(null);
@@ -244,9 +247,24 @@ export function ChatWorkspace() {
                   : "API terhubung (LLM key belum diisi)"
                 : "Backend belum terhubung"}
             </Badge>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setExplorerOpen(true)}
+              className="h-7 gap-1.5 px-2.5 text-xs"
+            >
+              <FolderOpen className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+              <span>Data &amp; Dokumen</span>
+            </Button>
           </div>
         </div>
       </header>
+
+      <DataExplorerDialog
+        isOpen={explorerOpen}
+        onOpenChange={setExplorerOpen}
+      />
 
       <MobileHistoryDrawer
         isOpen={mobileDrawerOpen}
