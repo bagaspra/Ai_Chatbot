@@ -78,6 +78,7 @@ class AgentRuntime:
     """Bundle of the compiled graph and the resources it owns."""
 
     graph: CompiledStateGraph
+    llm: BaseChatModel
     duck_repo: DuckDBRepository
     qdrant_repo: QdrantHybridRepository
     checkpointer: SqliteSaver
@@ -91,6 +92,32 @@ class AgentRuntime:
             {"messages": [HumanMessage(content=message)]},
             config=thread_config(thread_id),
         )
+
+    def refresh_prompt(self) -> str:
+        """Rebuild the schema/document-grounded system prompt and graph after source uploads."""
+        self.system_prompt = build_system_prompt(
+            schema_block=self.duck_repo.format_schema_for_prompt(),
+            docs_block=format_docs_block(self.qdrant_repo.list_sources()),
+        )
+        self.graph = build_agent_graph(
+            llm=self.llm,
+            tools=build_agent_tools(self.duck_repo, self.qdrant_repo),
+            system_prompt=self.system_prompt,
+            checkpointer=self.checkpointer,
+        )
+        return self.system_prompt
+
+    def list_thread_ids(self, limit: int = 50) -> list[str]:
+        """Return distinct persisted thread IDs ordered by most recent checkpoint."""
+        try:
+            cursor = self.checkpointer.conn.execute(
+                "SELECT thread_id FROM checkpoints GROUP BY thread_id "
+                "ORDER BY MAX(checkpoint_id) DESC LIMIT ?",
+                (max(1, min(limit, 200)),),
+            )
+            return [str(row[0]) for row in cursor.fetchall()]
+        except sqlite3.Error:
+            return []
 
     def close(self) -> None:
         if self._closed:
@@ -115,19 +142,21 @@ def create_agent_runtime(
         duck_repo = duck_repo or boot_duck
         qdrant_repo = qdrant_repo or boot_qdrant
 
+    resolved_llm = llm or build_deepseek_llm(settings)
     system_prompt = build_system_prompt(
         schema_block=duck_repo.format_schema_for_prompt(),
         docs_block=format_docs_block(qdrant_repo.list_sources()),
     )
     checkpointer = open_checkpointer(checkpoint_path or settings.checkpoint_db_path)
     graph = build_agent_graph(
-        llm=llm or build_deepseek_llm(settings),
+        llm=resolved_llm,
         tools=build_agent_tools(duck_repo, qdrant_repo),
         system_prompt=system_prompt,
         checkpointer=checkpointer,
     )
     return AgentRuntime(
         graph=graph,
+        llm=resolved_llm,
         duck_repo=duck_repo,
         qdrant_repo=qdrant_repo,
         checkpointer=checkpointer,

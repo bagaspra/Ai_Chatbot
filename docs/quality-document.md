@@ -19,7 +19,7 @@ Quality scorecard across product domains and architectural layers for the **AI-P
 | Structured SQL Analytics (`DuckDB`) | `F03` | **A** | Passing (`test_duckdb_repo.py` 15/15, `test_duckdb_analytics.py` 3/3) | High | Stable | Read-only guardrails, schema grounding & OLAP complete | 2026-12-01 |
 | Hybrid Document RAG (`Qdrant + FastEmbed`) | `F04` | **A** | Passing (`test_qdrant_repo.py` 4/4, `test_rag_recall.py` 5/5) | High | Stable | Local Dense+BM25 RRF hybrid search & heading-aware chunking complete | 2026-12-01 |
 | ReAct Investigation Agent (`LangGraph`) | `F05` | **A** | Passing (`test_agent_graph.py` 9/9, `test_agent_integration.py` 2/2 incl. live DeepSeek) | High | Stable | Single ReAct graph, 3 tools, bounded retries & SqliteSaver memory complete | 2026-12-01 |
-| Streaming Chat & Sources API (`FastAPI`) | `F01`, `F06` | **B** | `F01` passing (`test_health.py` 3/3); `F06` pending | High | Stable | `/api/health` + config ready; SSE routes in `F06` | 2026-12-01 |
+| Streaming Chat & Sources API (`FastAPI`) | `F01`, `F06` | **A** | Passing (`test_health.py` 3/3, `test_api_sse.py` 2/2, `test_api_sources.py` 3/3, `e2e/test_chat_flow.py` 1/1) | High | Stable | Health, SSE chat stream, thread history & safe source upload complete | 2026-12-01 |
 | Interactive Analytics UI (`Next.js`) | `F01`, `F07`, `F08` | **B** | `F01` passing (`tsc`, `eslint`, `test`, `build`); `F07-F08` pending | High | Stable | Base workspace shell ready; chat stream in `F07` | 2026-12-01 |
 
 ---
@@ -29,13 +29,18 @@ Quality scorecard across product domains and architectural layers for the **AI-P
 | Layer | Path | Grade | Boundary Enforcement | Key Invariant | Last Updated |
 |---|---|---|---|---|---|
 | Frontend UI | `frontend/` | **B** | Automated (`make check-arch` PASS) | Never imports DB/LLM SDKs or secrets | 2026-12-01 |
-| HTTP & SSE API | `backend/app/api/` | **B** | Automated (`make check-arch` PASS) | Thin transport only; no raw SQL or FastEmbed calls | 2026-12-01 |
+| HTTP & SSE API | `backend/app/api/` | **A** | Automated (`make check-arch` PASS) | Thin transport only; no raw SQL or FastEmbed calls | 2026-12-01 |
 | Agent & Tools | `backend/app/agent/` | **A** | Automated (`make check-arch` PASS) | Single ReAct `StateGraph`, 3 tools, bounded retries | 2026-12-01 |
 | Data Repositories | `backend/app/data/` | **A** | Automated (`make check-arch` PASS) | DuckDB read-only SQL & Qdrant Local FastEmbed Hybrid RAG complete | 2026-12-01 |
 
 ---
 
 ## Change History
+
+### 2026-12-01 (Session F06)
+- **Changes:** Implemented `F06` (`FastAPI SSE Streaming & Knowledge Source API`): `backend/app/api/{schemas,deps,chat,sources}.py`, lifespan wiring in `main.py`, `test_api_sse.py` (2 tests), `test_api_sources.py` (3 tests), and `e2e/test_chat_flow.py` (1 E2E test). Evaluator Rubric grades: Correctness `A`, Arch Compliance `A`, Test Coverage `A`, Verification Evidence `A`, Clean State `A`.
+- **Domains promoted:** `Streaming Chat & Sources API (FastAPI)` (`B` -> `A`), `HTTP & SSE API` layer (`B` -> `A`).
+- **Next review trigger:** Completion of Feature `F07`.
 
 ### 2026-12-01 (Session F05)
 - **Changes:** Implemented `F05` (`Thin LangGraph ReAct Agent, 3 Orthogonal Tools & Session Memory`): `backend/app/agent/{tools,graph,prompts,runtime}.py`, deterministic `ScriptedChatModel` fixture, `test_agent_graph.py` (9 tests), `test_agent_integration.py` (recorded C+E investigation + live DeepSeek). Evaluator Rubric grades: Correctness `A`, Arch Compliance `A`, Test Coverage `A`, Verification Evidence `A`, Clean State `A`.

@@ -158,8 +158,8 @@
       "dependencies": [
         "F05"
       ],
-      "status": "not_started",
-      "state": "not_started",
+      "status": "done",
+      "state": "passing",
       "verification": "python -m pytest backend/tests/test_api_sse.py",
       "layers": [
         {
@@ -178,7 +178,7 @@
           "repair": "Verify full HTTP POST /api/chat/stream -> LangGraph -> DuckDB/Qdrant -> SSE lifecycle completes cleanly."
         }
       ],
-      "evidence": ""
+      "evidence": "All 3 layers + check-arch passed at 2026-12-01T16:57:41Z (commit: a1964b0) via scripts/verify-feature.sh F06"
     },
     {
       "id": "F07",
