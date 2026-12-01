@@ -1,0 +1,27 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(./init.sh)",
+      "Bash(make *)",
+      "Bash(python -m pytest*)",
+      "Bash(python -m ruff*)",
+      "Bash(python -m compileall*)",
+      "Bash(npm run *)",
+      "Bash(npm test*)",
+      "Read(**)",
+      "Edit(backend/**)",
+      "Edit(frontend/**)",
+      "Edit(docs/**)",
+      "Edit(scripts/**)",
+      "Edit(feature_list.json)",
+      "Edit(PROGRESS.md)",
+      "Edit(session-handoff.md)",
+      "Edit(DECISIONS.md)"
+    ],
+    "deny": [
+      "Read(.env)",
+      "Edit(.env)",
+      "Bash(rm -rf /)*"
+    ]
+  }
+}

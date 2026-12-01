@@ -1,0 +1,56 @@
+{
+  "rules": [
+    {
+      "id": "ARCH-001",
+      "description": "Storage repositories in backend/app/data must not import FastAPI or LangGraph",
+      "check": {
+        "path": "backend/app/data",
+        "extensions": [".py"],
+        "forbidden_regex": "^\\s*(from|import)\\s+(fastapi|langgraph)\\b"
+      },
+      "expect": "zero_matches",
+      "what": "Storage module under backend/app/data/ imports fastapi or langgraph.",
+      "why": "Data repositories (DuckDB & Qdrant) must remain framework-agnostic so they can be tested in isolation and reused by CLI seeders and agent tools.",
+      "fix": "Move HTTP handling to backend/app/api/ and agent state/tool wrappers to backend/app/agent/, keeping backend/app/data/ pure."
+    },
+    {
+      "id": "ARCH-002",
+      "description": "FastAPI routes in backend/app/api must not execute raw DuckDB connections or instantiate FastEmbed directly",
+      "check": {
+        "path": "backend/app/api",
+        "extensions": [".py"],
+        "forbidden_regex": "(duckdb\\.connect|from\\s+fastembed\\s+import|import\\s+fastembed)"
+      },
+      "expect": "zero_matches",
+      "what": "API route module under backend/app/api/ directly invokes duckdb.connect or imports fastembed.",
+      "why": "FastAPI routes are a thin HTTP/SSE transport layer; bypassing repositories breaks read-only SQL guardrails and hybrid search encapsulation.",
+      "fix": "Delegate SQL and vector operations to repository methods in backend/app/data/ or agent runners in backend/app/agent/."
+    },
+    {
+      "id": "ARCH-003",
+      "description": "Backend must never call a non-existent DeepSeek /embeddings endpoint or OpenAIEmbeddings",
+      "check": {
+        "path": "backend",
+        "extensions": [".py"],
+        "forbidden_regex": "(OpenAIEmbeddings|api\\.deepseek\\.com[^\"']*embeddings)"
+      },
+      "expect": "zero_matches",
+      "what": "Backend code references OpenAIEmbeddings or a DeepSeek /embeddings endpoint.",
+      "why": "Official DeepSeek API only serves chat completions (/chat/completions), not embeddings; embeddings must run locally via FastEmbed + Qdrant.",
+      "fix": "Use FastEmbed dense + sparse BM25 models inside backend/app/data/qdrant_repo.py as specified in ADR-002."
+    },
+    {
+      "id": "ARCH-004",
+      "description": "Frontend client code must never reference DEEPSEEK_API_KEY or backend database libraries",
+      "check": {
+        "path": "frontend/src",
+        "extensions": [".ts", ".tsx", ".js", ".jsx"],
+        "forbidden_regex": "(DEEPSEEK_API_KEY|from\\s+['\"]duckdb['\"]|from\\s+['\"]@qdrant)"
+      },
+      "expect": "zero_matches",
+      "what": "Frontend source under frontend/src/ references DEEPSEEK_API_KEY or direct database SDKs.",
+      "why": "Exposing LLM keys or DB drivers in Next.js client code violates security boundaries and the modular monolith API contract.",
+      "fix": "Keep DEEPSEEK_API_KEY strictly in backend/.env and consume backend capabilities exclusively via FastAPI HTTP/SSE endpoints."
+    }
+  ]
+}
