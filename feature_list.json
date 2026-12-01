@@ -7,8 +7,8 @@
       "description": "Initialize backend FastAPI modular structure with environment config (.env.example, pydantic-settings for DEEPSEEK_API_KEY) and /api/health endpoint, plus frontend Next.js (TypeScript, Tailwind CSS, shadcn/ui) app shell.",
       "behavior": "Backend starts cleanly exposing GET /api/health with readiness metadata; Frontend compiles and renders base analytics workspace shell.",
       "dependencies": [],
-      "status": "not_started",
-      "state": "not_started",
+      "status": "in_progress",
+      "state": "active",
       "verification": "bash ./init.sh",
       "layers": [
         {

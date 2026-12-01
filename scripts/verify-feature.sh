@@ -12,8 +12,10 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
 if [ -x "$ROOT_DIR/.venv/Scripts/python.exe" ]; then
+  export PATH="$ROOT_DIR/.venv/Scripts:$PATH"
   PY="$ROOT_DIR/.venv/Scripts/python.exe"
 elif [ -x "$ROOT_DIR/.venv/bin/python" ]; then
+  export PATH="$ROOT_DIR/.venv/bin:$PATH"
   PY="$ROOT_DIR/.venv/bin/python"
 elif command -v python >/dev/null 2>&1 && python -c "import sys" >/dev/null 2>&1; then
   PY="$(command -v python)"
