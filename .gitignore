@@ -17,6 +17,7 @@ node_modules/
 frontend/.next/
 frontend/out/
 frontend/coverage/
+frontend/next-env.d.ts
 *.tsbuildinfo
 
 # Local Embedded Databases & Runtime Traces

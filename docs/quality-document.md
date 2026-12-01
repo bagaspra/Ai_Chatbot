@@ -19,8 +19,8 @@ Quality scorecard across product domains and architectural layers for the **AI-P
 | Structured SQL Analytics (`DuckDB`) | `F03` | **D** | Not started | High | Pending | Planned after `F02` | 2026-12-01 |
 | Hybrid Document RAG (`Qdrant + FastEmbed`) | `F04` | **D** | Not started | High | Pending | Planned after `F02` | 2026-12-01 |
 | ReAct Investigation Agent (`LangGraph`) | `F05` | **D** | Not started | High | Pending | Planned after `F03`, `F04` | 2026-12-01 |
-| Streaming Chat & Sources API (`FastAPI`) | `F01`, `F06` | **D** | Not started | High | Pending | `F01` next to activate | 2026-12-01 |
-| Interactive Analytics UI (`Next.js`) | `F01`, `F07`, `F08` | **D** | Not started | High | Pending | `F01` next to activate | 2026-12-01 |
+| Streaming Chat & Sources API (`FastAPI`) | `F01`, `F06` | **B** | `F01` passing (`test_health.py` 3/3); `F06` pending | High | Stable | `/api/health` + config ready; SSE routes in `F06` | 2026-12-01 |
+| Interactive Analytics UI (`Next.js`) | `F01`, `F07`, `F08` | **B** | `F01` passing (`tsc`, `eslint`, `test`, `build`); `F07-F08` pending | High | Stable | Base workspace shell ready; chat stream in `F07` | 2026-12-01 |
 
 ---
 
@@ -28,8 +28,8 @@ Quality scorecard across product domains and architectural layers for the **AI-P
 
 | Layer | Path | Grade | Boundary Enforcement | Key Invariant | Last Updated |
 |---|---|---|---|---|---|
-| Frontend UI | `frontend/` | **D** | Automated (`make check-arch`) | Never imports DB/LLM SDKs or secrets | 2026-12-01 |
-| HTTP & SSE API | `backend/app/api/` | **D** | Automated (`make check-arch`) | Thin transport only; no raw SQL or FastEmbed calls | 2026-12-01 |
+| Frontend UI | `frontend/` | **B** | Automated (`make check-arch` PASS) | Never imports DB/LLM SDKs or secrets | 2026-12-01 |
+| HTTP & SSE API | `backend/app/api/` | **B** | Automated (`make check-arch` PASS) | Thin transport only; no raw SQL or FastEmbed calls | 2026-12-01 |
 | Agent & Tools | `backend/app/agent/` | **D** | Automated (`make check-arch`) | Single ReAct `StateGraph`, 3 tools, bounded retries | 2026-12-01 |
 | Data Repositories | `backend/app/data/` | **D** | Automated (`make check-arch`) | Read-only DuckDB for agent; zero `fastapi`/`langgraph` imports | 2026-12-01 |
 
@@ -37,7 +37,12 @@ Quality scorecard across product domains and architectural layers for the **AI-P
 
 ## Change History
 
-### 2026-12-01
+### 2026-12-01 (Session F01)
+- **Changes:** Implemented `F01` (`Monorepo Scaffold, Configuration & Health Endpoint`): FastAPI config & `/api/health` + Next.js 15.5 Tailwind/shadcn workspace shell. Evaluator Rubric grades: Correctness `A`, Arch Compliance `A`, Test Coverage `A`, Verification Evidence `A`, Clean State `A`.
+- **Domains promoted:** `Streaming Chat & Sources API` (`D` -> `B`), `Interactive Analytics UI` (`D` -> `B`), `Frontend UI` layer (`D` -> `B`), `HTTP & SSE API` layer (`D` -> `B`).
+- **Next review trigger:** Completion of Feature `F02`.
+
+### 2026-12-01 (Initial Harness)
 - **Changes:** Initialized full Harness Engineering suite (`AGENTS.md`, `DECISIONS.md`, `docs/architecture.md`, `feature_list.json`, `PROGRESS.md`, `session-handoff.md`, `Makefile`, `.harness/`, `scripts/`, `templates/`).
 - **Domains promoted:** `Harness & Repo Governance` -> **A**.
 - **Next review trigger:** Completion of Feature `F01`.

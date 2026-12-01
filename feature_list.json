@@ -7,8 +7,8 @@
       "description": "Initialize backend FastAPI modular structure with environment config (.env.example, pydantic-settings for DEEPSEEK_API_KEY) and /api/health endpoint, plus frontend Next.js (TypeScript, Tailwind CSS, shadcn/ui) app shell.",
       "behavior": "Backend starts cleanly exposing GET /api/health with readiness metadata; Frontend compiles and renders base analytics workspace shell.",
       "dependencies": [],
-      "status": "in_progress",
-      "state": "active",
+      "status": "done",
+      "state": "passing",
       "verification": "bash ./init.sh",
       "layers": [
         {
@@ -27,14 +27,16 @@
           "repair": "Resolve Next.js App Router build or Tailwind/shadcn import errors in frontend/."
         }
       ],
-      "evidence": ""
+      "evidence": "All 3 layers + check-arch passed at 2026-12-01T15:58:56Z (commit: ab82dbd) via scripts/verify-feature.sh F01"
     },
     {
       "id": "F02",
       "name": "Operational Dataset & Multi-Format SOP Document Seeding",
       "description": "Create deterministic seed pipeline generating multi-month Payment Gateway operational transaction data (CSV/XLSX) with planted failure-rate anomalies and Bahasa Indonesia operational documents (PDF, DOCX, TXT: SOP Penanganan Transaksi Gagal, Kamus Kode Error, Laporan Insiden Gateway).",
       "behavior": "Running the seed script deterministically generates structured transaction files and multi-format operational documents supporting Question Categories A through E.",
-      "dependencies": ["F01"],
+      "dependencies": [
+        "F01"
+      ],
       "status": "not_started",
       "state": "not_started",
       "verification": "python -m pytest backend/tests/test_seed_data.py",
@@ -62,7 +64,9 @@
       "name": "DuckDB Read-Only Analytical Repository & SQL Guardrails",
       "description": "Implement DuckDB repository in backend/app/data/duckdb_repo.py to ingest CSV/XLSX tables, generate compact schema grounding metadata (columns, date bounds, enum values), and execute read-only analytical SQL with AST/statement validation and row limits.",
       "behavior": "Analytical SELECT/WITH queries execute in read-only mode capped at 50 rows; mutating queries (DROP, DELETE, UPDATE, INSERT, ALTER, COPY) are deterministically rejected with actionable errors.",
-      "dependencies": ["F02"],
+      "dependencies": [
+        "F02"
+      ],
       "status": "not_started",
       "state": "not_started",
       "verification": "python -m pytest backend/tests/test_duckdb_repo.py",
@@ -90,7 +94,9 @@
       "name": "Qdrant Local + FastEmbed Hybrid RAG Repository",
       "description": "Implement structure-aware PDF/DOCX/TXT ingestion and local Hybrid Search (FastEmbed multilingual dense vectors + BM25 sparse vectors fused via Reciprocal Rank Fusion) in Qdrant Local with source/section citation metadata.",
       "behavior": "Document queries retrieve relevant Bahasa Indonesia chunks for both semantic concepts (SOP procedures) and exact error/channel keywords (e.g. GW_TIMEOUT_504) with accurate source_file and section citations.",
-      "dependencies": ["F02"],
+      "dependencies": [
+        "F02"
+      ],
       "status": "not_started",
       "state": "not_started",
       "verification": "python -m pytest backend/tests/test_qdrant_repo.py",
@@ -118,7 +124,10 @@
       "name": "Thin LangGraph ReAct Agent, 3 Orthogonal Tools & Session Memory",
       "description": "Build single cyclic LangGraph StateGraph (agent <-> tools) using DeepSeek API (deepseek-chat), SqliteSaver thread checkpointer, SQL self-correction loop, and 3 tools: query_operational_data, search_operational_docs, and generate_chart.",
       "behavior": "Agent dynamically handles SQL-only, RAG-only, and multi-step cross-source root-cause investigations (SQL drill-down + SOP lookup + chart spec) while maintaining thread_id follow-up context.",
-      "dependencies": ["F03", "F04"],
+      "dependencies": [
+        "F03",
+        "F04"
+      ],
       "status": "not_started",
       "state": "not_started",
       "verification": "python -m pytest backend/tests/test_agent_graph.py",
@@ -146,7 +155,9 @@
       "name": "FastAPI SSE Streaming & Knowledge Source API",
       "description": "Expose POST /api/chat/stream with structured Server-Sent Events (step, sql_trace, doc_citation, chart, token, done, error), thread history endpoints, and GET/POST /api/sources for inspecting or uploading CSV/XLSX and PDF/DOCX/TXT files.",
       "behavior": "Clients receive real-time SSE events for intermediate reasoning steps, executed SQL, retrieved document snippets, chart specs, and final answer tokens, and can list or upload data sources.",
-      "dependencies": ["F05"],
+      "dependencies": [
+        "F05"
+      ],
       "status": "not_started",
       "state": "not_started",
       "verification": "python -m pytest backend/tests/test_api_sse.py",
@@ -174,7 +185,9 @@
       "name": "Next.js Chat Workspace, Evidence Trace & Interactive Charts",
       "description": "Implement the Next.js + Tailwind + shadcn/ui analytics chat interface consuming POST /api/chat/stream, featuring Category A-E starter prompts, streaming Markdown, collapsible SQL & Document Citation Evidence drawer per message, Recharts renderer, and session history sidebar.",
       "behavior": "Users converse naturally in Bahasa Indonesia, watch live agent tool steps, inspect exact executed SQL queries and cited document passages, and view interactive bar/line/pie charts inline.",
-      "dependencies": ["F06"],
+      "dependencies": [
+        "F06"
+      ],
       "status": "not_started",
       "state": "not_started",
       "verification": "cd frontend && npm run check && npm test && npm run build",
@@ -202,7 +215,9 @@
       "name": "Data Explorer Drawer, 3-Layer Hybrid Evaluation Suite & Demo Polish",
       "description": "Add interactive Data & Knowledge Explorer drawer (schema viewer, sample rows, indexed documents list, live CSV/PDF upload), implement the 3-Layer Hybrid Evaluation Suite on a 15-question Golden Dataset (Categories A-E: Deterministic SQL/Tool Ground-Truth Match, Qdrant Hit Rate@5 & MRR with Dense vs Hybrid comparison, and RAGAS-inspired Faithfulness & Completeness LLM-as-a-Judge via deepseek-chat), and finalize README.md with evaluation metrics & 1-command setup guide.",
       "behavior": "Reviewers can inspect/upload data sources in the UI, run backend/scripts/evaluate_system.py to reproduce quantitative accuracy/retrieval/faithfulness scores across Categories A-E, and launch the full system from a clean GitHub clone.",
-      "dependencies": ["F07"],
+      "dependencies": [
+        "F07"
+      ],
       "status": "not_started",
       "state": "not_started",
       "verification": "bash ./init.sh",
