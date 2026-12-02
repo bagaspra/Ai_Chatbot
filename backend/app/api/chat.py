@@ -272,11 +272,12 @@ def list_threads(container: ContainerDep) -> ThreadListResponse:
             continue
         first_user = next((m.content for m in reconstructed if m.role == "user"), tid)
         title = first_user[:72] + ("…" if len(first_user) > 72 else "")
+        user_turn_count = sum(1 for m in reconstructed if m.role == "user")
         summaries.append(
             ThreadSummaryItem(
                 thread_id=tid,
                 title=title,
-                message_count=len(reconstructed),
+                message_count=user_turn_count,
             )
         )
     return ThreadListResponse(threads=summaries)

@@ -136,7 +136,12 @@ def test_sse_stream_emits_typed_events_and_persists_thread(
             # Thread history & list endpoints
             threads_resp = client.get("/api/threads")
             assert threads_resp.status_code == 200
-            assert any(t["thread_id"] == "sse-t1" for t in threads_resp.json()["threads"])
+            matched_thread = next(
+                (t for t in threads_resp.json()["threads"] if t["thread_id"] == "sse-t1"),
+                None,
+            )
+            assert matched_thread is not None
+            assert matched_thread["message_count"] == 1
 
             hist_resp = client.get("/api/threads/sse-t1")
             assert hist_resp.status_code == 200
