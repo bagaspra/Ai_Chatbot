@@ -27,6 +27,7 @@ import { DataExplorerDialog } from "@/components/sources/data-explorer-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
+  deleteThread,
   fetchHealth,
   fetchThreadMessages,
   fetchThreads,
@@ -51,6 +52,7 @@ export function ChatWorkspace() {
   const [inputValue, setInputValue] = useState("");
   const [isStreaming, setIsStreaming] = useState(false);
   const [isLoadingThread, setIsLoadingThread] = useState(false);
+  const [deletingThreadId, setDeletingThreadId] = useState<string | null>(null);
   const [bannerError, setBannerError] = useState<string | null>(null);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [explorerOpen, setExplorerOpen] = useState(false);
@@ -105,6 +107,33 @@ export function ChatWorkspace() {
     setMessages([]);
     setBannerError(null);
   }, [handleStopStreaming, isStreaming]);
+
+  const handleDeleteThread = useCallback(
+    async (threadId: string) => {
+      if (isStreaming && threadId === activeThreadId) {
+        handleStopStreaming();
+      }
+      setDeletingThreadId(threadId);
+      setBannerError(null);
+      try {
+        await deleteThread(threadId);
+        setThreads((prev) => prev.filter((item) => item.thread_id !== threadId));
+        if (threadId === activeThreadId) {
+          setActiveThreadId(null);
+          setMessages([]);
+        }
+      } catch (err) {
+        setBannerError(
+          err instanceof Error
+            ? err.message
+            : "Gagal menghapus percakapan.",
+        );
+      } finally {
+        setDeletingThreadId(null);
+      }
+    },
+    [activeThreadId, handleStopStreaming, isStreaming],
+  );
 
   const handleSelectThread = useCallback(
     async (threadId: string) => {
@@ -290,8 +319,10 @@ export function ChatWorkspace() {
         threads={threads}
         activeThreadId={activeThreadId}
         isLoadingThread={isLoadingThread}
+        deletingThreadId={deletingThreadId}
         onNewChat={handleNewChat}
         onSelectThread={handleSelectThread}
+        onDeleteThread={(tid) => void handleDeleteThread(tid)}
       />
 
       <div className="mx-auto grid w-full max-w-7xl flex-1 gap-6 px-4 pt-5 sm:px-6 lg:grid-cols-[260px_1fr]">
@@ -303,8 +334,10 @@ export function ChatWorkspace() {
             threads={threads}
             activeThreadId={activeThreadId}
             isLoadingThread={isLoadingThread}
+            deletingThreadId={deletingThreadId}
             onNewChat={handleNewChat}
             onSelectThread={handleSelectThread}
+            onDeleteThread={(tid) => void handleDeleteThread(tid)}
           />
         </aside>
 

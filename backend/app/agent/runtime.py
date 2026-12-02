@@ -175,6 +175,22 @@ class AgentRuntime:
         except sqlite3.Error:
             return []
 
+    def delete_thread(self, thread_id: str) -> bool:
+        """Delete all persisted checkpoints and writes for `thread_id`."""
+        try:
+            with self.checkpointer.conn:
+                cur = self.checkpointer.conn.execute(
+                    "DELETE FROM checkpoints WHERE thread_id = ?",
+                    (thread_id,),
+                )
+                self.checkpointer.conn.execute(
+                    "DELETE FROM writes WHERE thread_id = ?",
+                    (thread_id,),
+                )
+            return cur.rowcount > 0
+        except sqlite3.Error:
+            return False
+
     def close(self) -> None:
         if self._closed:
             return

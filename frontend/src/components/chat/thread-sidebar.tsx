@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useId, useRef } from "react";
-import { History, MessageSquarePlus, MessagesSquare, X } from "lucide-react";
+import { History, MessageSquarePlus, MessagesSquare, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { ThreadSummaryItem } from "@/lib/api-types";
 import { cn } from "@/lib/utils";
@@ -10,16 +10,20 @@ interface ThreadListPanelProps {
   threads: ThreadSummaryItem[];
   activeThreadId: string | null;
   isLoadingThread: boolean;
+  deletingThreadId: string | null;
   onNewChat: () => void;
   onSelectThread: (threadId: string) => void;
+  onDeleteThread: (threadId: string) => void;
 }
 
 export function ThreadListContent({
   threads,
   activeThreadId,
   isLoadingThread,
+  deletingThreadId,
   onNewChat,
   onSelectThread,
+  onDeleteThread,
 }: ThreadListPanelProps) {
   return (
     <div className="flex h-full flex-col gap-3">
@@ -39,7 +43,7 @@ export function ThreadListContent({
       </div>
 
       {threads.length === 0 ? (
-        <p className="rounded-lg border border-dashed border-border p-3 text-xs text-muted-foreground">
+        <p className="rounded-lg border border-dashed border-border bg-muted/40 p-3 text-xs leading-relaxed text-muted-foreground">
           Belum ada riwayat percakapan tersimpan. Mulai tanyakan data atau SOP untuk
           membuat sesi baru.
         </p>
@@ -47,30 +51,50 @@ export function ThreadListContent({
         <ul className="flex-1 space-y-1 overflow-y-auto pr-1">
           {threads.map((item) => {
             const isActive = item.thread_id === activeThreadId;
+            const isDeleting = item.thread_id === deletingThreadId;
             return (
               <li key={item.thread_id}>
-                <button
-                  type="button"
-                  disabled={isLoadingThread}
-                  onClick={() => onSelectThread(item.thread_id)}
+                <div
                   className={cn(
-                    "flex w-full items-start gap-2 rounded-lg px-2.5 py-2 text-left text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    "group flex items-center gap-1 rounded-lg border pr-1 transition-colors duration-150",
                     isActive
-                      ? "bg-primary/10 font-semibold text-primary"
-                      : "text-muted-foreground hover:bg-accent hover:text-foreground",
+                      ? "border-primary/20 bg-primary/10 text-primary"
+                      : "border-transparent text-muted-foreground hover:bg-accent hover:text-foreground",
+                    isDeleting && "pointer-events-none opacity-50",
                   )}
                 >
-                  <MessagesSquare
-                    className="mt-0.5 h-3.5 w-3.5 shrink-0"
-                    aria-hidden="true"
-                  />
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate">{item.title}</span>
-                    <span className="text-[10px] opacity-75">
-                      {item.message_count} pesan
+                  <button
+                    type="button"
+                    disabled={isLoadingThread || isDeleting}
+                    onClick={() => onSelectThread(item.thread_id)}
+                    className={cn(
+                      "flex min-w-0 flex-1 items-start gap-2 rounded-lg px-2.5 py-2 text-left text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                      isActive && "font-semibold",
+                    )}
+                  >
+                    <MessagesSquare
+                      className="mt-0.5 h-3.5 w-3.5 shrink-0"
+                      aria-hidden="true"
+                    />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate">{item.title}</span>
+                      <span className="text-[10px] tabular-nums opacity-75">
+                        {item.message_count} pesan
+                      </span>
                     </span>
-                  </span>
-                </button>
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={isLoadingThread || isDeleting}
+                    aria-label={`Hapus percakapan ${item.title}`}
+                    title="Hapus percakapan"
+                    onClick={() => onDeleteThread(item.thread_id)}
+                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground opacity-70 transition-[opacity,color,background-color,transform] duration-150 hover:bg-red-500/10 hover:text-red-600 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-95 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                </div>
               </li>
             );
           })}
@@ -91,8 +115,10 @@ export function MobileHistoryDrawer({
   threads,
   activeThreadId,
   isLoadingThread,
+  deletingThreadId,
   onNewChat,
   onSelectThread,
+  onDeleteThread,
 }: MobileHistoryDrawerProps) {
   const dialogId = useId();
   const dialogRef = useRef<HTMLDialogElement | null>(null);
@@ -232,6 +258,7 @@ export function MobileHistoryDrawer({
             threads={threads}
             activeThreadId={activeThreadId}
             isLoadingThread={isLoadingThread}
+            deletingThreadId={deletingThreadId}
             onNewChat={() => {
               onNewChat();
               closeDrawer();
@@ -240,6 +267,7 @@ export function MobileHistoryDrawer({
               onSelectThread(tid);
               closeDrawer();
             }}
+            onDeleteThread={onDeleteThread}
           />
         </nav>
       </div>

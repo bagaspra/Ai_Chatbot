@@ -156,6 +156,15 @@ def test_sse_stream_emits_typed_events_and_persists_thread(
 
             missing_resp = client.get("/api/threads/does-not-exist")
             assert missing_resp.status_code == 404
+
+            del_resp = client.delete("/api/threads/sse-t1")
+            assert del_resp.status_code == 200
+            assert del_resp.json()["status"] == "deleted"
+            assert client.get("/api/threads/sse-t1").status_code == 404
+            assert not any(
+                t["thread_id"] == "sse-t1" for t in client.get("/api/threads").json()["threads"]
+            )
+            assert client.delete("/api/threads/sse-t1").status_code == 404
     finally:
         runtime.close()
 

@@ -299,3 +299,16 @@ def get_thread_history(thread_id: str, container: ContainerDep) -> ThreadHistory
         thread_id=thread_id,
         messages=_reconstruct_thread_messages(raw_messages),
     )
+
+
+@router.delete("/threads/{thread_id}")
+def delete_thread(thread_id: str, container: ContainerDep) -> dict[str, str]:
+    """Delete a persisted conversation thread and its checkpoint history."""
+    try:
+        runtime = container.get_runtime()
+    except LLMNotConfiguredError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+
+    if not runtime.delete_thread(thread_id):
+        raise HTTPException(status_code=404, detail=f"Thread '{thread_id}' tidak ditemukan.")
+    return {"status": "deleted", "thread_id": thread_id}

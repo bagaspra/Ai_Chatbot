@@ -117,6 +117,18 @@ export async function fetchThreadMessages(
   }));
 }
 
+export async function deleteThread(threadId: string): Promise<void> {
+  const res = await fetch(
+    `${getApiBaseUrl()}/api/threads/${encodeURIComponent(threadId)}`,
+    {
+      method: "DELETE",
+    },
+  );
+  if (!res.ok) {
+    throw new Error(`Gagal menghapus percakapan (HTTP ${res.status}).`);
+  }
+}
+
 export interface StreamChatParams {
   message: string;
   threadId: string | null;
