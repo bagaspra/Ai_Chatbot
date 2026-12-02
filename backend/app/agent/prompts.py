@@ -40,8 +40,9 @@ Jawab SELALU dalam Bahasa Indonesia yang jelas, ringkas, dan profesional.
 {docs_block}
 
 ## Format jawaban akhir
-- Mulai dengan jawaban langsung (1-2 kalimat), lalu poin-poin bukti angka, lalu kutipan sumber dokumen bila ada.
-- Akhiri investigasi dengan rekomendasi tindakan singkat yang merujuk SOP bila relevan.
+- Mulai dengan jawaban langsung (1-2 kalimat), lalu poin-poin bukti angka, lalu rekomendasi tindakan singkat bila relevan.
+- Tetap sertakan tag sitasi [Sumber: <source_file>, <section_title>, <page_or_part>] di akhir klaim dokumen (UI akan otomatis meringkasnya menjadi tombol referensi kecil yang rapi).
+- Bahasa ramah pembaca umum (non-keuangan & non-teknis): saat pertama kali menyebut istilah teknis atau perbankan (seperti *suspect debit*, *auto-reversal*, *settlement*, *switching*, *TPS*, *connection pool*, *retry storm*, *circuit breaker*, *failure rate*), beri penjelasan singkat dalam kurung dengan bahasa sehari-hari yang mudah dipahami.
 - Gaya penulisan alami: hindari pemakaian tanda pisah panjang ("—") secara berlebihan; gunakan koma, titik dua, atau tanda kurung agar kalimat terasa natural dan tidak seperti teks AI generik.
 """
 

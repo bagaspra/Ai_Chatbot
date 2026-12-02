@@ -3,53 +3,45 @@
 @tailwind utilities;
 
 :root {
-  color-scheme: light dark;
-  --background: 210 40% 98%;
-  --foreground: 222.2 47.4% 11.2%;
+  color-scheme: light;
+  --background: 210 33% 98%;
+  --foreground: 222 47% 11%;
   --card: 0 0% 100%;
-  --card-foreground: 222.2 47.4% 11.2%;
-  --primary: 221.2 83.2% 53.3%;
-  --primary-foreground: 210 40% 98%;
-  --secondary: 210 40% 94%;
-  --secondary-foreground: 222.2 47.4% 11.2%;
-  --muted: 210 40% 94%;
-  --muted-foreground: 215.4 16.3% 40%;
-  --accent: 210 40% 92%;
-  --accent-foreground: 222.2 47.4% 11.2%;
-  --border: 214.3 31.8% 88%;
-  --input: 214.3 31.8% 88%;
-  --ring: 221.2 83.2% 53.3%;
+  --card-foreground: 222 47% 11%;
+  --primary: 221 83% 53%;
+  --primary-foreground: 210 40% 99%;
+  --secondary: 214 32% 95%;
+  --secondary-foreground: 222 47% 15%;
+  --muted: 214 28% 95%;
+  --muted-foreground: 215 19% 38%;
+  --accent: 214 32% 94%;
+  --accent-foreground: 222 47% 11%;
+  --border: 214 26% 89%;
+  --input: 214 26% 88%;
+  --ring: 221 83% 53%;
   --radius: 0.625rem;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: 222.2 47.4% 7%;
-    --foreground: 210 40% 96%;
-    --card: 222.2 47.4% 10%;
-    --card-foreground: 210 40% 96%;
-    --primary: 217.2 91.2% 59.8%;
-    --primary-foreground: 222.2 47.4% 9%;
-    --secondary: 217.2 32.6% 16%;
-    --secondary-foreground: 210 40% 96%;
-    --muted: 217.2 32.6% 16%;
-    --muted-foreground: 215 20.2% 68%;
-    --accent: 217.2 32.6% 18%;
-    --accent-foreground: 210 40% 96%;
-    --border: 217.2 32.6% 20%;
-    --input: 217.2 32.6% 20%;
-    --ring: 217.2 91.2% 59.8%;
-  }
 }
 
 body {
   background-color: hsl(var(--background));
   color: hsl(var(--foreground));
   font-feature-settings: "rlig" 1, "calt" 1;
+  caret-color: hsl(var(--primary));
+}
+
+::selection {
+  background-color: hsl(var(--primary) / 0.16);
+  color: hsl(var(--foreground));
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--border)) transparent;
 }
 
 .workspace-hero-title {
-  font-size: clamp(1.25rem, 1.05rem + 1vw, 1.75rem);
+  font-size: 1.5rem;
+  line-height: 1.25;
 }
 
 /* --------------------------------------------------------------------------
@@ -210,7 +202,9 @@ dialog::backdrop {
   border-radius: 0.875rem;
   background-color: hsl(var(--card));
   color: hsl(var(--card-foreground));
-  box-shadow: 0 24px 48px -12px rgb(0 0 0 / 0.35);
+  box-shadow:
+    0 20px 40px -12px rgb(15 23 42 / 0.14),
+    0 4px 12px -2px rgb(15 23 42 / 0.06);
 }
 
 .explorer-dialog[open] {
@@ -219,7 +213,7 @@ dialog::backdrop {
 }
 
 .explorer-dialog::backdrop {
-  background-color: rgb(2 6 23 / 0.55);
+  background-color: rgb(15 23 42 / 0.32);
   backdrop-filter: blur(2px);
 }
 
@@ -259,6 +253,47 @@ dialog::backdrop {
   position: absolute;
   inset: auto 0 0;
   border-block-end: 3px solid hsl(var(--primary));
+}
+
+/* --------------------------------------------------------------------------
+ * Inline Citation Toggletip (`interest-triggered-tooltips` + WCAG 1.4.13)
+ * -------------------------------------------------------------------------- */
+[interestfor] {
+  --interest-delay-start: 0.15s;
+  interest-delay-start: var(--interest-delay-start);
+  --interest-delay-end: 0.12s;
+  interest-delay-end: var(--interest-delay-end);
+}
+
+.citation-popover {
+  max-width: min(22rem, calc(100dvw - 2rem));
+  padding: 0.65rem 0.75rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: 0.625rem;
+  background-color: hsl(var(--card));
+  color: hsl(var(--card-foreground));
+  box-shadow: 0 12px 28px -8px rgb(2 6 23 / 0.28);
+  font-size: 0.75rem;
+  line-height: 1.45;
+  z-index: 50;
+}
+
+@supports (position-area: block-end) {
+  .citation-popover {
+    inset: auto;
+    margin: 0.35rem 0 0 0;
+    position-area: block-end span-inline-end;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  }
+}
+
+@supports not (position-area: block-end) {
+  .citation-popover {
+    position: fixed;
+    inset: auto 1rem 1rem 1rem;
+    width: auto;
+    margin: 0 auto;
+  }
 }
 
 /* --------------------------------------------------------------------------
