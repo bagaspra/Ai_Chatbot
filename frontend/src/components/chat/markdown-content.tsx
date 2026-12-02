@@ -102,8 +102,6 @@ function CitationToggletip({ citation }: CitationToggletipProps) {
 
   const triggerProps: Record<string, unknown> = {
     interestfor: popoverId,
-    popovertarget: popoverId,
-    popovertargetaction: "show",
   };
 
   const popoverProps: Record<string, unknown> = {
@@ -115,6 +113,8 @@ function CitationToggletip({ citation }: CitationToggletipProps) {
       <button
         ref={buttonRef}
         type="button"
+        popoverTarget={popoverId}
+        popoverTargetAction="show"
         aria-expanded={isExpanded}
         aria-label={`Lihat sumber ${citation.index}: ${citation.sourceFile}`}
         onMouseEnter={openOnHoverFallback}
