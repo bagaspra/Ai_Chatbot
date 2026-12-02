@@ -3,11 +3,15 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Iterator, Sequence
 from pathlib import Path
 from typing import Any
 
 from fastapi.testclient import TestClient
-from langchain_core.messages import AIMessage
+from langchain_core.callbacks import CallbackManagerForLLMRun
+from langchain_core.language_models.chat_models import BaseChatModel
+from langchain_core.messages import AIMessage, AIMessageChunk, BaseMessage
+from langchain_core.outputs import ChatGeneration, ChatGenerationChunk, ChatResult
 
 from backend.app.agent.runtime import create_agent_runtime
 from backend.app.agent.tools import TOOL_GENERATE_CHART, TOOL_QUERY_DATA, TOOL_SEARCH_DOCS
@@ -170,3 +174,87 @@ def test_sse_stream_rejects_blank_message_and_handles_missing_api_key(
         events = parse_sse_events(resp.text)
         assert events[-1][0] == "error"
         assert events[-1][1]["code"] == "LLM_NOT_CONFIGURED"
+
+
+class _StreamingPreambleLLM(BaseChatModel):
+    """Simulates DeepSeek emitting a short text preamble before tool_call_chunks."""
+
+    turn: int = 0
+
+    @property
+    def _llm_type(self) -> str:
+        return "streaming-preamble-mock"
+
+    def bind_tools(self, tools: Sequence[Any], **kwargs: Any) -> _StreamingPreambleLLM:  # type: ignore[override]
+        return self
+
+    def _generate(
+        self,
+        messages: list[BaseMessage],
+        stop: list[str] | None = None,
+        run_manager: CallbackManagerForLLMRun | None = None,
+        **kwargs: Any,
+    ) -> ChatResult:
+        return ChatResult(generations=[ChatGeneration(message=AIMessage(content="ok"))])
+
+    def _stream(
+        self,
+        messages: list[BaseMessage],
+        stop: list[str] | None = None,
+        run_manager: CallbackManagerForLLMRun | None = None,
+        **kwargs: Any,
+    ) -> Iterator[ChatGenerationChunk]:
+        self.turn += 1
+        if self.turn == 1:
+            yield ChatGenerationChunk(
+                message=AIMessageChunk(content="Saya akan menghitung dulu.")
+            )
+            yield ChatGenerationChunk(
+                message=AIMessageChunk(
+                    content="",
+                    tool_call_chunks=[
+                        {
+                            "name": TOOL_QUERY_DATA,
+                            "args": json.dumps(
+                                {"sql_query": MONTHLY_SQL, "analysis_goal": "Cek"}
+                            ),
+                            "id": "p1",
+                            "index": 0,
+                        }
+                    ],
+                )
+            )
+        else:
+            yield ChatGenerationChunk(
+                message=AIMessageChunk(content="Failure rate November adalah 7,54%.")
+            )
+
+
+def test_sse_stream_suppresses_tool_call_preamble_tokens(
+    tmp_path: Path, seeded_duck_repo, seeded_qdrant_repo
+) -> None:
+    """Text emitted before tool_call_chunks in an agent turn must never leak to SSE tokens."""
+    settings = Settings(DEEPSEEK_API_KEY="", DATA_DIR=tmp_path)
+    runtime = create_agent_runtime(
+        settings,
+        llm=_StreamingPreambleLLM(),
+        duck_repo=seeded_duck_repo,
+        qdrant_repo=seeded_qdrant_repo,
+        checkpoint_path=tmp_path / "preamble_ckpt.sqlite",
+    )
+    try:
+        app = create_app(settings=settings, runtime=runtime)
+        with TestClient(app) as client:
+            resp = client.post(
+                "/api/chat/stream",
+                json={"message": "Berapa failure rate?", "thread_id": "pre-1"},
+            )
+            assert resp.status_code == 200
+            events = parse_sse_events(resp.text)
+            tokens_text = "".join(
+                data["delta"] for name, data in events if name == "token"
+            )
+            assert "Saya akan menghitung dulu." not in tokens_text
+            assert "Failure rate November adalah 7,54%." in tokens_text
+    finally:
+        runtime.close()

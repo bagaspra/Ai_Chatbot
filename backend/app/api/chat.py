@@ -92,6 +92,21 @@ def _iter_chat_sse(container: AppContainer, message: str, thread_id: str) -> Ite
         return
 
     emitted_tokens = False
+    # Buffer initial chunks of each agent step so LLM tool-call preambles
+    # (e.g. "Saya akan menghitung...") are discarded once tool_call_chunks arrive.
+    preamble_buffer: list[str] = []
+    preamble_chars = 0
+    streaming_unlocked = False
+    suppress_current_agent_step = False
+    _PREAMBLE_HOLD_CHARS = 180
+
+    def _reset_step_buffer() -> None:
+        nonlocal preamble_chars, streaming_unlocked, suppress_current_agent_step
+        preamble_buffer.clear()
+        preamble_chars = 0
+        streaming_unlocked = False
+        suppress_current_agent_step = False
+
     try:
         stream = runtime.graph.stream(
             {"messages": [HumanMessage(content=message)]},
@@ -108,14 +123,33 @@ def _iter_chat_sse(container: AppContainer, message: str, thread_id: str) -> Ite
                     has_tool_calls = bool(getattr(msg, "tool_calls", None)) or bool(
                         getattr(msg, "tool_call_chunks", None)
                     )
-                    if not has_tool_calls and isinstance(msg.content, str) and msg.content:
-                        emitted_tokens = True
-                        yield format_sse_event("token", {"delta": msg.content})
+                    if has_tool_calls:
+                        suppress_current_agent_step = True
+                        preamble_buffer.clear()
+                        preamble_chars = 0
+                        continue
+                    if suppress_current_agent_step:
+                        continue
+                    if isinstance(msg.content, str) and msg.content:
+                        if streaming_unlocked:
+                            emitted_tokens = True
+                            yield format_sse_event("token", {"delta": msg.content})
+                        else:
+                            preamble_buffer.append(msg.content)
+                            preamble_chars += len(msg.content)
+                            if preamble_chars >= _PREAMBLE_HOLD_CHARS:
+                                streaming_unlocked = True
+                                emitted_tokens = True
+                                yield format_sse_event(
+                                    "token", {"delta": "".join(preamble_buffer)}
+                                )
+                                preamble_buffer.clear()
             elif mode == "updates" and isinstance(chunk, dict):
                 agent_update = chunk.get("agent")
                 if isinstance(agent_update, dict):
                     for msg in agent_update.get("messages", []):
                         if isinstance(msg, AIMessage) and msg.tool_calls:
+                            _reset_step_buffer()
                             for call in msg.tool_calls:
                                 label = _TOOL_STEP_LABELS.get(
                                     call.get("name", ""),
@@ -125,18 +159,25 @@ def _iter_chat_sse(container: AppContainer, message: str, thread_id: str) -> Ite
                                     "step",
                                     {"status": "running", "label": label},
                                 )
-                        elif (
-                            isinstance(msg, AIMessage)
-                            and not msg.tool_calls
-                            and not emitted_tokens
-                            and isinstance(msg.content, str)
-                            and msg.content
-                        ):
-                            emitted_tokens = True
-                            yield format_sse_event("token", {"delta": msg.content})
+                        elif isinstance(msg, AIMessage) and not msg.tool_calls:
+                            if preamble_buffer:
+                                emitted_tokens = True
+                                yield format_sse_event(
+                                    "token", {"delta": "".join(preamble_buffer)}
+                                )
+                                preamble_buffer.clear()
+                            elif (
+                                not emitted_tokens
+                                and isinstance(msg.content, str)
+                                and msg.content
+                            ):
+                                emitted_tokens = True
+                                yield format_sse_event("token", {"delta": msg.content})
+                            _reset_step_buffer()
 
                 tools_update = chunk.get("tools")
                 if isinstance(tools_update, dict):
+                    _reset_step_buffer()
                     for msg in tools_update.get("messages", []):
                         if isinstance(msg, ToolMessage) and isinstance(msg.artifact, dict):
                             sse_pair = _artifact_to_sse(msg.artifact)
