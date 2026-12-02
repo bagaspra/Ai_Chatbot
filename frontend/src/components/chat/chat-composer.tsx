@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef } from "react";
+import { useId, useRef, useState } from "react";
 import { CornerDownLeft, Square } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { LlmProvider } from "@/lib/api-types";
@@ -32,6 +32,7 @@ export function ChatComposer({
   const modelSelectId = useId();
   const formRef = useRef<HTMLFormElement | null>(null);
   const lastCompositionEndAtRef = useRef<number | null>(null);
+  const [justSubmitted, setJustSubmitted] = useState(false);
 
   function handleFormSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -39,6 +40,8 @@ export function ChatComposer({
     if (!cleaned || isStreaming) {
       return;
     }
+    setJustSubmitted(true);
+    setTimeout(() => setJustSubmitted(false), 220);
     onSubmit(cleaned);
   }
 
@@ -69,7 +72,9 @@ export function ChatComposer({
       ref={formRef}
       onSubmit={handleFormSubmit}
       aria-label="Form pengiriman pertanyaan analitik"
-      className="rounded-xl border border-border bg-card p-3 shadow-[0_2px_10px_-3px_rgba(15,23,42,0.07)] transition-colors duration-150 focus-within:border-primary/60 focus-within:ring-2 focus-within:ring-ring/20"
+      className={`rounded-xl border bg-card p-3 shadow-[0_2px_10px_-3px_rgba(15,23,42,0.07)] transition-[border-color,box-shadow] duration-150 focus-within:border-primary/60 focus-within:ring-2 focus-within:ring-ring/20 ${
+        justSubmitted ? "border-primary ring-2 ring-primary/25" : "border-border"
+      }`}
     >
       <label htmlFor={textareaId} className="sr-only">
         Pertanyaan analitik operasional
@@ -101,12 +106,10 @@ export function ChatComposer({
             className="model-select focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
           >
             <option value="openrouter" disabled={!openrouterReady}>
-              OpenRouter Gratis (Nemotron 3 Ultra + 2 Backup)
-              {openrouterReady ? "" : " — belum diatur"}
+              OpenRouter{openrouterReady ? "" : " (belum diatur)"}
             </option>
             <option value="deepseek" disabled={!deepseekReady}>
-              DeepSeek (deepseek-chat)
-              {deepseekReady ? "" : " — belum diatur"}
+              DeepSeek{deepseekReady ? "" : " (belum diatur)"}
             </option>
           </select>
 
@@ -129,7 +132,7 @@ export function ChatComposer({
               variant="outline"
               size="sm"
               onClick={onStop}
-              className="gap-1.5 text-xs"
+              className="gap-1.5 text-xs transition-transform duration-150 ease-out active:scale-[0.96]"
             >
               <Square className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
               Hentikan
@@ -139,10 +142,13 @@ export function ChatComposer({
               type="submit"
               size="sm"
               disabled={value.trim().length === 0}
-              className="gap-1.5 text-xs"
+              className="group gap-1.5 text-xs transition-transform duration-150 ease-out active:scale-[0.96]"
             >
               <span>Kirim</span>
-              <CornerDownLeft className="h-3.5 w-3.5" aria-hidden="true" />
+              <CornerDownLeft
+                className="h-3.5 w-3.5 transition-transform duration-150 ease-out group-hover:-translate-x-0.5"
+                aria-hidden="true"
+              />
             </Button>
           )}
         </div>

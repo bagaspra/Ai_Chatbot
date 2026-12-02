@@ -320,7 +320,7 @@ export function ChatWorkspace() {
           )}
 
           {messages.length === 0 ? (
-            <div className="py-2">
+            <div key={activeThreadId ?? "new-chat"} className="chat-view-enter py-2">
               <StarterPrompts
                 onSelectPrompt={(prompt) => void handleSendMessage(prompt)}
                 disabled={isStreaming || isLoadingThread}
@@ -328,15 +328,16 @@ export function ChatWorkspace() {
             </div>
           ) : (
             <div
+              key={activeThreadId ?? "active-chat"}
               aria-live="polite"
               aria-busy={isStreaming}
-              className="flex-1 space-y-5 py-1"
+              className="chat-view-enter flex-1 space-y-5 py-1"
             >
               {messages.map((msg) =>
                 msg.role === "user" ? (
                   <article
                     key={msg.id}
-                    className="ml-auto flex max-w-2xl items-start justify-end gap-2.5"
+                    className="chat-msg-enter ml-auto flex max-w-2xl items-start justify-end gap-2.5"
                   >
                     <div className="rounded-2xl rounded-tr-sm bg-primary px-4 py-2.5 text-sm text-primary-foreground shadow-sm">
                       <p className="whitespace-pre-wrap">{msg.content}</p>
@@ -351,7 +352,7 @@ export function ChatWorkspace() {
                 ) : (
                   <article
                     key={msg.id}
-                    className="flex items-start gap-3"
+                    className="chat-msg-enter flex items-start gap-3"
                   >
                     <span
                       aria-hidden="true"
@@ -362,7 +363,10 @@ export function ChatWorkspace() {
 
                     <div className="min-w-0 flex-1 rounded-2xl rounded-tl-sm border border-border bg-card p-4 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
                       {msg.status === "streaming" && msg.activeStep && (
-                        <div className="mb-2.5 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
+                        <div
+                          key={msg.activeStep}
+                          className="chat-step-enter mb-2.5 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-medium text-primary"
+                        >
                           <Loader2
                             className="h-3.5 w-3.5 animate-spin"
                             aria-hidden="true"
