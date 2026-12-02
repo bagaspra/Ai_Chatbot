@@ -241,12 +241,12 @@ dialog::backdrop {
 }
 
 .explorer-dialog {
-  width: min(56rem, calc(100dvw - 1.5rem));
-  max-height: min(44rem, calc(100dvh - 2rem));
+  width: min(58rem, calc(100dvw - 1.5rem));
+  max-height: min(46rem, calc(100dvh - 2rem));
   margin: auto;
   padding: 0;
   border: 1px solid hsl(var(--border));
-  border-radius: 0.875rem;
+  border-radius: 1rem;
   background-color: hsl(var(--card));
   color: hsl(var(--card-foreground));
   box-shadow:
@@ -259,6 +259,28 @@ dialog::backdrop {
   flex-direction: column;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .explorer-dialog {
+    opacity: 0;
+    translate: 0 10px;
+    transition:
+      opacity 200ms cubic-bezier(0.16, 1, 0.3, 1),
+      translate 200ms cubic-bezier(0.16, 1, 0.3, 1),
+      display 200ms,
+      overlay 200ms;
+    transition-behavior: allow-discrete;
+  }
+
+  .explorer-dialog[open] {
+    opacity: 1;
+    translate: 0 0;
+    @starting-style {
+      opacity: 0;
+      translate: 0 10px;
+    }
+  }
+}
+
 .explorer-dialog::backdrop {
   background-color: rgb(15 23 42 / 0.32);
   backdrop-filter: blur(2px);
@@ -266,6 +288,8 @@ dialog::backdrop {
 
 .explorer-tablist {
   display: flex;
+  flex-shrink: 0;
+  gap: 1.5rem;
   overflow-x: auto;
   scrollbar-width: none;
   border-block-end: 1px solid hsl(var(--border));
@@ -278,13 +302,14 @@ dialog::backdrop {
 .explorer-tablist [role="tab"] {
   position: relative;
   flex: none;
-  padding: 0.65rem 1rem;
-  font-size: 0.75rem;
+  padding: 0.75rem 0.15rem;
+  font-size: 0.8125rem;
   font-weight: 500;
   color: hsl(var(--muted-foreground));
   background: transparent;
   border: 0;
   cursor: pointer;
+  transition: color 150ms ease-out;
 }
 
 .explorer-tablist [role="tab"]:hover {
@@ -293,13 +318,14 @@ dialog::backdrop {
 
 .explorer-tablist [role="tab"][aria-selected="true"] {
   color: hsl(var(--primary));
+  font-weight: 600;
 }
 
 .explorer-tablist [role="tab"][aria-selected="true"]::after {
   content: "";
   position: absolute;
   inset: auto 0 0;
-  border-block-end: 3px solid hsl(var(--primary));
+  border-block-end: 2.5px solid hsl(var(--primary));
 }
 
 /* --------------------------------------------------------------------------

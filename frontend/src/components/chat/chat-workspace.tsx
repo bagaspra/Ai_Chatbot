@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Activity,
   AlertTriangle,
+  BarChart3,
   Bot,
   Clock,
   Database,
@@ -11,7 +12,6 @@ import {
   FolderOpen,
   Loader2,
   Menu,
-  Sparkles,
   User,
 } from "lucide-react";
 import { AnalyticsChart } from "@/components/charts/analytics-chart";
@@ -230,8 +230,8 @@ export function ChatWorkspace() {
             >
               <Menu className="h-4 w-4" aria-hidden="true" />
             </Button>
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-primary">
-              <Sparkles className="h-4 w-4" aria-hidden="true" />
+            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-sm">
+              <BarChart3 className="h-4 w-4" aria-hidden="true" />
             </div>
             <span className="text-sm font-semibold tracking-tight text-foreground sm:text-[15px]">
               Neural Operational Analytics

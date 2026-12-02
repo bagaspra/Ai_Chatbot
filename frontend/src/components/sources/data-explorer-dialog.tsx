@@ -203,14 +203,16 @@ export function DataExplorerDialog({
       className="explorer-dialog"
       {...({ closedby: "any" } as Record<string, string>)}
     >
-      <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-3.5">
-        <div className="flex items-center gap-2.5">
-          <FolderOpen className="h-5 w-5 text-primary" aria-hidden="true" />
+      <div className="flex shrink-0 items-center justify-between gap-3 px-6 pb-2.5 pt-5">
+        <div className="flex items-center gap-3">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+            <FolderOpen className="h-4.5 w-4.5" aria-hidden="true" />
+          </div>
           <div>
             <h1 id={titleId} className="text-sm font-semibold sm:text-base">
               Data &amp; Knowledge Explorer
             </h1>
-            <p className="text-xs text-muted-foreground">
+            <p className="mt-0.5 text-xs text-muted-foreground">
               Inspeksi skema tabel DuckDB, dokumen SOP/insiden Qdrant, atau unggah sumber baru
             </p>
           </div>
@@ -224,7 +226,7 @@ export function DataExplorerDialog({
             onClick={() => void loadSources()}
             disabled={isLoading}
             aria-label="Muat ulang daftar sumber"
-            className="h-8 w-8 p-0"
+            className="h-8 w-8 p-0 transition-transform duration-150 active:scale-95"
           >
             <RefreshCw
               className={`h-4 w-4 ${isLoading ? "animate-spin" : ""}`}
@@ -238,7 +240,7 @@ export function DataExplorerDialog({
             autoFocus
             aria-label="Tutup jendela penjelajah data"
             onClick={() => dialogRef.current?.close()}
-            className="h-8 w-8 p-0"
+            className="h-8 w-8 p-0 transition-transform duration-150 active:scale-95"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </Button>
@@ -249,7 +251,7 @@ export function DataExplorerDialog({
         role="tablist"
         aria-label="Kategori sumber pengetahuan"
         onKeyDown={handleTabKeyDown}
-        className="explorer-tablist px-4"
+        className="explorer-tablist px-6 pt-1"
       >
         <button
           ref={(el) => {
@@ -319,7 +321,7 @@ export function DataExplorerDialog({
           hidden={activeTab !== "tables"}
           tabIndex={activeTab === "tables" ? 0 : undefined}
         >
-          <div className="space-y-4 p-5">
+          <div key={activeTab === "tables" ? "tables-open" : "tables-idle"} className="chat-view-enter space-y-5 p-6">
             {isLoading && tables.length === 0 ? (
               <div className="flex items-center gap-2 text-xs text-muted-foreground">
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -422,7 +424,7 @@ export function DataExplorerDialog({
                                     <td
                                       key={col.name}
                                       data-col-label={col.name}
-                                      className="whitespace-nowrap border-b border-border/40 px-2.5 py-1.5 text-muted-foreground"
+                                      className="whitespace-nowrap border-b border-border/40 px-2.5 py-1.5 tabular-nums text-muted-foreground"
                                     >
                                       {val}
                                     </td>
@@ -447,7 +449,7 @@ export function DataExplorerDialog({
           hidden={activeTab !== "documents"}
           tabIndex={activeTab === "documents" ? 0 : undefined}
         >
-          <div className="space-y-3 p-5">
+          <div key={activeTab === "documents" ? "docs-open" : "docs-idle"} className="chat-view-enter space-y-4 p-6">
             {isLoading && documents.length === 0 ? (
               <div className="flex items-center gap-2 text-xs text-muted-foreground">
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -506,12 +508,12 @@ export function DataExplorerDialog({
           aria-labelledby={tabUploadId}
           hidden={activeTab !== "upload"}
         >
-          <div className="p-5">
+          <div key={activeTab === "upload" ? "upload-open" : "upload-idle"} className="chat-view-enter p-6">
             <form
               method="post"
               aria-labelledby={uploadFormHeadingId}
               onSubmit={(e) => void handleUploadSubmit(e)}
-              className="space-y-4 rounded-xl border border-border bg-background/60 p-4"
+              className="space-y-4 rounded-xl border border-border bg-background/60 p-5"
             >
               <div className="space-y-1">
                 <h2 id={uploadFormHeadingId} className="text-sm font-semibold">
@@ -552,7 +554,7 @@ export function DataExplorerDialog({
               {uploadError && (
                 <div
                   role="alert"
-                  className="flex items-center gap-2 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-700 dark:text-red-300"
+                  className="chat-msg-enter flex items-center gap-2 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-700 dark:text-red-300"
                 >
                   <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>{uploadError}</span>
@@ -562,7 +564,7 @@ export function DataExplorerDialog({
               {uploadSuccess && (
                 <div
                   role="status"
-                  className="flex items-start gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2.5 text-xs text-emerald-800 dark:text-emerald-300"
+                  className="chat-msg-enter flex items-start gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2.5 text-xs text-emerald-800 dark:text-emerald-300"
                 >
                   <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                   <div>
