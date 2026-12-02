@@ -13,6 +13,7 @@ class ChatStreamRequest(BaseModel):
 
     message: str = Field(..., min_length=1, max_length=4000)
     thread_id: str | None = Field(default=None, max_length=128)
+    provider: Literal["deepseek", "openrouter"] | None = Field(default=None)
 
 
 class SQLTracePayload(BaseModel):

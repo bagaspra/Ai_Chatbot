@@ -249,3 +249,21 @@ def test_sqlite_checkpointer_persists_threads_across_runtimes(
     rt2.close()
     # Injected repositories are not owned by the runtime and remain usable
     assert seeded_qdrant_repo.count_chunks() > 0
+
+
+def test_agent_graph_falls_back_to_backup_llm_when_primary_fails(
+    seeded_duck_repo, seeded_qdrant_repo
+) -> None:
+    """When primary model raises (e.g. OpenRouter 429/502), backup model answers seamlessly."""
+    broken_primary = make_scripted_llm([])  # Raises AssertionError on invoke
+    backup_1 = make_scripted_llm([])  # Also fails -> tests chain to backup #2
+    backup_2 = make_scripted_llm([AIMessage(content="Jawaban dari model backup #2.")])
+
+    graph = build_agent_graph(
+        llm=broken_primary,
+        tools=_tools(seeded_duck_repo, seeded_qdrant_repo),
+        system_prompt="SYS",
+        fallback_llms=[backup_1, backup_2],
+    )
+    state = graph.invoke({"messages": [HumanMessage(content="Halo")]})
+    assert state["messages"][-1].content == "Jawaban dari model backup #2."

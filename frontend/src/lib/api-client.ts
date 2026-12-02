@@ -1,6 +1,7 @@
 import type {
   ChatMessage,
   HealthResponse,
+  LlmProvider,
   SourcesListResponse,
   SseFrame,
   ThreadHistoryResponse,
@@ -119,6 +120,7 @@ export async function fetchThreadMessages(
 export interface StreamChatParams {
   message: string;
   threadId: string | null;
+  provider?: LlmProvider;
   onFrame: (frame: SseFrame) => void;
   signal?: AbortSignal;
 }
@@ -126,6 +128,7 @@ export interface StreamChatParams {
 export async function streamChatTurn({
   message,
   threadId,
+  provider,
   onFrame,
   signal,
 }: StreamChatParams): Promise<void> {
@@ -138,6 +141,7 @@ export async function streamChatTurn({
     body: JSON.stringify({
       message,
       thread_id: threadId,
+      ...(provider ? { provider } : {}),
     }),
     signal,
   });

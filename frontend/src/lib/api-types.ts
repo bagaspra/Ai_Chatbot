@@ -89,6 +89,8 @@ export interface ThreadHistoryResponse {
   messages: ThreadMessageItem[];
 }
 
+export type LlmProvider = "deepseek" | "openrouter";
+
 export interface HealthResponse {
   status: string;
   service: string;
@@ -97,6 +99,8 @@ export interface HealthResponse {
   llm_provider: string;
   llm_model: string;
   llm_configured: boolean;
+  openrouter_configured?: boolean;
+  openrouter_models?: string[];
   storage: {
     data_dir: string;
     duckdb_path: string;

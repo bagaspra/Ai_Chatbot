@@ -158,7 +158,7 @@ def test_sse_stream_emits_typed_events_and_persists_thread(
 def test_sse_stream_rejects_blank_message_and_handles_missing_api_key(
     tmp_path: Path, seeded_duck_repo, seeded_qdrant_repo
 ) -> None:
-    settings = Settings(DEEPSEEK_API_KEY="", DATA_DIR=tmp_path)
+    settings = Settings(DEEPSEEK_API_KEY="", OPENROUTER_API_KEY="", DATA_DIR=tmp_path)
     app = create_app(
         settings=settings,
         duck_repo=seeded_duck_repo,

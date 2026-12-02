@@ -18,7 +18,7 @@ from langchain_core.messages import (
 )
 
 from backend.app.agent.graph import thread_config
-from backend.app.agent.runtime import LLMNotConfiguredError
+from backend.app.agent.runtime import LLMNotConfiguredError, LLMProvider
 from backend.app.agent.tools import TOOL_GENERATE_CHART, TOOL_QUERY_DATA, TOOL_SEARCH_DOCS
 from backend.app.api.deps import AppContainer, get_container
 from backend.app.api.schemas import (
@@ -74,7 +74,12 @@ def _artifact_to_sse(artifact: dict[str, Any]) -> tuple[str, dict[str, Any]] | N
     return None
 
 
-def _iter_chat_sse(container: AppContainer, message: str, thread_id: str) -> Iterator[str]:
+def _iter_chat_sse(
+    container: AppContainer,
+    message: str,
+    thread_id: str,
+    provider: LLMProvider | None = None,
+) -> Iterator[str]:
     """Stream LangGraph agent execution as typed Server-Sent Events."""
     started = time.perf_counter()
     yield format_sse_event(
@@ -83,7 +88,7 @@ def _iter_chat_sse(container: AppContainer, message: str, thread_id: str) -> Ite
     )
 
     try:
-        runtime = container.get_runtime()
+        runtime = container.get_runtime(provider=provider)
     except LLMNotConfiguredError as exc:
         yield format_sse_event("error", {"code": "LLM_NOT_CONFIGURED", "message": str(exc)})
         return
@@ -240,7 +245,7 @@ def stream_chat(request: ChatStreamRequest, container: ContainerDep) -> Streamin
 
     thread_id = (request.thread_id or "").strip() or f"thread-{uuid.uuid4().hex[:12]}"
     return StreamingResponse(
-        _iter_chat_sse(container, cleaned_message, thread_id),
+        _iter_chat_sse(container, cleaned_message, thread_id, provider=request.provider),
         media_type="text/event-stream",
         headers={
             "Cache-Control": "no-cache",

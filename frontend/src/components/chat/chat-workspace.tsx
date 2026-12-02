@@ -32,7 +32,12 @@ import {
   fetchThreads,
   streamChatTurn,
 } from "@/lib/api-client";
-import type { ChatMessage, HealthResponse, ThreadSummaryItem } from "@/lib/api-types";
+import type {
+  ChatMessage,
+  HealthResponse,
+  LlmProvider,
+  ThreadSummaryItem,
+} from "@/lib/api-types";
 import {
   applySseEventToAssistant,
   createPendingAssistantMessage,
@@ -49,6 +54,7 @@ export function ChatWorkspace() {
   const [bannerError, setBannerError] = useState<string | null>(null);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [explorerOpen, setExplorerOpen] = useState(false);
+  const [selectedProvider, setSelectedProvider] = useState<LlmProvider>("openrouter");
 
   const abortRef = useRef<AbortController | null>(null);
   const endOfChatRef = useRef<HTMLDivElement | null>(null);
@@ -60,7 +66,16 @@ export function ChatWorkspace() {
 
   useEffect(() => {
     const ctrl = new AbortController();
-    void fetchHealth(ctrl.signal).then(setHealth);
+    void fetchHealth(ctrl.signal).then((data) => {
+      setHealth(data);
+      if (data) {
+        if (data.openrouter_configured) {
+          setSelectedProvider("openrouter");
+        } else if (data.llm_configured) {
+          setSelectedProvider("deepseek");
+        }
+      }
+    });
     void fetchThreads(ctrl.signal).then(setThreads);
     return () => ctrl.abort();
   }, []);
@@ -152,6 +167,7 @@ export function ChatWorkspace() {
         await streamChatTurn({
           message: cleaned,
           threadId: activeThreadId,
+          provider: selectedProvider,
           signal: controller.signal,
           onFrame: (frame) => {
             if (
@@ -195,13 +211,13 @@ export function ChatWorkspace() {
         setIsStreaming(false);
       }
     },
-    [activeThreadId, isStreaming, refreshSidebarThreads],
+    [activeThreadId, isStreaming, refreshSidebarThreads, selectedProvider],
   );
 
   return (
     <div className="flex min-h-dvh flex-col bg-background text-foreground">
-      <header className="sticky top-0 z-20 border-b border-border bg-card/85 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <header className="sticky top-0 z-20 border-b border-border bg-card/95 backdrop-blur-sm">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2.5 px-4 py-2.5 sm:px-6">
           <div className="flex items-center gap-2.5">
             <Button
               type="button"
@@ -214,29 +230,31 @@ export function ChatWorkspace() {
             >
               <Menu className="h-4 w-4" aria-hidden="true" />
             </Button>
-            <Sparkles className="h-5 w-5 text-primary" aria-hidden="true" />
-            <span className="font-semibold tracking-tight">
+            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-primary">
+              <Sparkles className="h-4 w-4" aria-hidden="true" />
+            </div>
+            <span className="text-sm font-semibold tracking-tight text-foreground sm:text-[15px]">
               Neural Operational Analytics
             </span>
           </div>
 
           <div className="flex flex-wrap items-center gap-2 text-xs">
-            <Badge variant="outline" className="hidden gap-1.5 font-normal sm:inline-flex">
+            <span className="hidden items-center gap-1.5 rounded-md bg-muted/70 px-2.5 py-1 text-[11px] font-medium text-muted-foreground sm:inline-flex">
               <Database className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
               DuckDB Read-Only
-            </Badge>
-            <Badge variant="outline" className="hidden gap-1.5 font-normal md:inline-flex">
+            </span>
+            <span className="hidden items-center gap-1.5 rounded-md bg-muted/70 px-2.5 py-1 text-[11px] font-medium text-muted-foreground md:inline-flex">
               <FileSearch className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
               Hybrid Dense + BM25
-            </Badge>
+            </span>
             <Badge
               variant={health ? "secondary" : "outline"}
-              className="gap-1.5 font-normal"
+              className="gap-1.5 border-border/80 bg-muted/70 px-2.5 py-1 text-[11px] font-medium text-foreground"
             >
               <Activity
                 className={
                   health
-                    ? "h-3.5 w-3.5 text-emerald-500"
+                    ? "h-3.5 w-3.5 text-emerald-600"
                     : "h-3.5 w-3.5 text-muted-foreground"
                 }
                 aria-hidden="true"
@@ -252,7 +270,7 @@ export function ChatWorkspace() {
               variant="outline"
               size="sm"
               onClick={() => setExplorerOpen(true)}
-              className="h-7 gap-1.5 px-2.5 text-xs"
+              className="h-7 gap-1.5 border-border bg-card px-2.5 text-xs font-medium shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:bg-accent"
             >
               <FolderOpen className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
               <span>Data &amp; Dokumen</span>
@@ -276,10 +294,10 @@ export function ChatWorkspace() {
         onSelectThread={handleSelectThread}
       />
 
-      <div className="mx-auto grid w-full max-w-7xl flex-1 gap-6 px-4 py-5 sm:px-6 lg:grid-cols-[260px_1fr]">
+      <div className="mx-auto grid w-full max-w-7xl flex-1 gap-6 px-4 pt-5 sm:px-6 lg:grid-cols-[260px_1fr]">
         <aside
           aria-label="Riwayat sesi percakapan"
-          className="hidden flex-col rounded-xl border border-border bg-card p-3.5 shadow-sm lg:flex lg:max-h-[calc(100dvh-5.5rem)] lg:sticky lg:top-16"
+          className="mb-5 hidden flex-col rounded-xl border border-border bg-card p-3.5 shadow-[0_1px_3px_rgba(15,23,42,0.04)] lg:sticky lg:top-16 lg:flex lg:max-h-[calc(100dvh-5.25rem)]"
         >
           <ThreadListContent
             threads={threads}
@@ -294,7 +312,7 @@ export function ChatWorkspace() {
           {bannerError && (
             <div
               role="alert"
-              className="flex items-center gap-2 rounded-lg border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-xs text-red-700 dark:text-red-300"
+              className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700"
             >
               <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>{bannerError}</span>
@@ -342,9 +360,9 @@ export function ChatWorkspace() {
                       <Bot className="h-4 w-4" />
                     </span>
 
-                    <div className="min-w-0 flex-1 rounded-2xl rounded-tl-sm border border-border bg-card p-4 shadow-sm">
+                    <div className="min-w-0 flex-1 rounded-2xl rounded-tl-sm border border-border bg-card p-4 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
                       {msg.status === "streaming" && msg.activeStep && (
-                        <div className="mb-2.5 inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
+                        <div className="mb-2.5 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
                           <Loader2
                             className="h-3.5 w-3.5 animate-spin"
                             aria-hidden="true"
@@ -364,7 +382,7 @@ export function ChatWorkspace() {
                       {msg.error && (
                         <div
                           role="alert"
-                          className="mt-2.5 flex items-start gap-2 rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-xs text-red-700 dark:text-red-300"
+                          className="mt-2.5 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700"
                         >
                           <AlertTriangle
                             className="mt-0.5 h-4 w-4 shrink-0"
@@ -390,7 +408,7 @@ export function ChatWorkspace() {
                       />
 
                       {msg.turnMs !== null && msg.turnMs !== undefined && (
-                        <div className="mt-2.5 flex items-center gap-1 text-[11px] text-muted-foreground">
+                        <div className="mt-2.5 flex items-center gap-1 text-[11px] tabular-nums text-muted-foreground">
                           <Clock className="h-3 w-3" aria-hidden="true" />
                           <span>Selesai dalam {(msg.turnMs / 1000).toFixed(2)} dtk</span>
                         </div>
@@ -403,13 +421,17 @@ export function ChatWorkspace() {
             </div>
           )}
 
-          <div className="sticky bottom-3 z-10 bg-background/85 pt-1 backdrop-blur">
+          <div className="sticky bottom-0 z-10 bg-gradient-to-t from-background via-background/95 to-background/0 pb-4 pt-3">
             <ChatComposer
               value={inputValue}
               onChange={setInputValue}
               onSubmit={(text) => void handleSendMessage(text)}
               onStop={handleStopStreaming}
               isStreaming={isStreaming}
+              provider={selectedProvider}
+              onProviderChange={setSelectedProvider}
+              openrouterReady={Boolean(health?.openrouter_configured)}
+              deepseekReady={Boolean(health?.llm_configured)}
             />
           </div>
         </main>

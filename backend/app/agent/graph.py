@@ -80,22 +80,35 @@ def build_agent_graph(
     checkpointer: BaseCheckpointSaver | None = None,
     max_sql_retries: int = DEFAULT_MAX_SQL_RETRIES,
     max_tool_rounds: int = DEFAULT_MAX_TOOL_ROUNDS,
+    fallback_llms: Sequence[BaseChatModel] = (),
 ) -> CompiledStateGraph:
     """Compile the single cyclic ReAct `StateGraph` (agent <-> tools)."""
     tools_by_name: dict[str, BaseTool] = {t.name: t for t in tools}
-    llm_with_tools = llm.bind_tools(list(tools))
+    plain_candidates: list[BaseChatModel] = [llm, *fallback_llms]
+    bound_candidates = [candidate.bind_tools(list(tools)) for candidate in plain_candidates]
     system_message = SystemMessage(content=system_prompt)
+
+    def _invoke_with_fallback(candidates: Sequence[Any], prompt_messages: list[BaseMessage]) -> Any:
+        last_exc: Exception | None = None
+        for candidate in candidates:
+            try:
+                return candidate.invoke(prompt_messages)
+            except Exception as exc:  # noqa: BLE001 - fall back to backup model on provider/rate errors
+                last_exc = exc
+        assert last_exc is not None
+        raise last_exc
 
     def agent_node(state: AgentState) -> dict[str, Any]:
         messages = list(state["messages"])
         if count_tool_rounds(messages) >= max_tool_rounds:
-            response = llm.invoke(
-                [system_message, *messages, SystemMessage(content=FORCE_SYNTHESIS_INSTRUCTION)]
+            response = _invoke_with_fallback(
+                plain_candidates,
+                [system_message, *messages, SystemMessage(content=FORCE_SYNTHESIS_INSTRUCTION)],
             )
             if isinstance(response, AIMessage) and response.tool_calls:
                 response = AIMessage(content=str(response.content or ""), id=response.id)
         else:
-            response = llm_with_tools.invoke([system_message, *messages])
+            response = _invoke_with_fallback(bound_candidates, [system_message, *messages])
         return {"messages": [response]}
 
     def tools_node(state: AgentState) -> dict[str, Any]:

@@ -31,6 +31,8 @@ class HealthResponse(BaseModel):
     llm_provider: str
     llm_model: str
     llm_configured: bool
+    openrouter_configured: bool = False
+    openrouter_models: list[str] = []
     storage: StorageReadiness
 
 
@@ -45,6 +47,8 @@ async def get_health(settings: SettingsDep) -> HealthResponse:
         llm_provider="deepseek",
         llm_model=settings.deepseek_model,
         llm_configured=settings.llm_configured,
+        openrouter_configured=settings.openrouter_configured,
+        openrouter_models=list(settings.openrouter_models),
         storage=StorageReadiness(
             data_dir=settings.data_dir.as_posix(),
             duckdb_path=settings.duckdb_path.as_posix(),
