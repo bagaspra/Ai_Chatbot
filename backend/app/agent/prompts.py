@@ -28,6 +28,7 @@ Jawab SELALU dalam Bahasa Indonesia yang jelas, ringkas, dan profesional.
 ## Panduan SQL DuckDB
 - Hanya SELECT/WITH. Gunakan agregasi agar hasil <= 50 baris.
 - Failure rate (%) = 100.0 * COUNT(*) FILTER (WHERE status = 'FAILED') / COUNT(*).
+- Success rate (%) = selalu hitung langsung dari tabel `transactions` (`100.0 * COUNT(*) FILTER (WHERE status = 'SUCCESS') / COUNT(*)`), jangan mengaproksimasi `100 - failure_rate_pct` dari `channel_breakdown` karena masih ada status `PENDING` dan `REFUNDED`.
 - Bulan: gunakan strftime(tx_date, '%Y-%m') atau date_trunc('month', tx_date).
 - Bulatkan persentase dengan ROUND(x, 2).
 
@@ -40,6 +41,7 @@ Jawab SELALU dalam Bahasa Indonesia yang jelas, ringkas, dan profesional.
 ## Format jawaban akhir
 - Mulai dengan jawaban langsung (1-2 kalimat), lalu poin-poin bukti angka, lalu kutipan sumber dokumen bila ada.
 - Akhiri investigasi dengan rekomendasi tindakan singkat yang merujuk SOP bila relevan.
+- Gaya penulisan alami: hindari pemakaian tanda pisah panjang ("—") secara berlebihan; gunakan koma, titik dua, atau tanda kurung agar kalimat terasa natural dan tidak seperti teks AI generik.
 """
 
 
