@@ -32,3 +32,7 @@ data/*.sqlite-wal
 # OS / Editor
 .DS_Store
 Thumbs.db
+
+# Personal Study Guides (Local Only)
+Panduan_Wawancara*.pdf
+docs/Panduan_*.pdf
