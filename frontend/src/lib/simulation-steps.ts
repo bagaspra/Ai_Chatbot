@@ -14,9 +14,9 @@ export interface SimulationStep {
   title: string;
   activeNode: SimulationNodeId;
   secondaryNode?: SimulationNodeId;
+  activeConnector?: "ui-api" | "api-graph" | "agent-tools" | "tools-agent" | "graph-ui";
   fromLabel: string;
   toLabel: string;
-  modulePath: string;
   inputLabel: string;
   inputPayload: string;
   outputLabel: string;
@@ -31,204 +31,176 @@ export const SIMULATION_QUESTION =
 export const SIMULATION_STEPS: SimulationStep[] = [
   {
     id: 1,
-    phase: "1. Input Pengguna",
-    title: "User Mengirim Pertanyaan di Ruang Chat",
+    phase: "Input User",
+    title: "User Mengirim Pertanyaan",
     activeNode: "frontend",
-    fromLabel: "Pengguna (Keyboard / Enter)",
-    toLabel: "Next.js Chat Workspace",
-    modulePath: "frontend/src/components/chat/chat-workspace.tsx",
-    inputLabel: "Teks Pertanyaan Pengguna",
+    fromLabel: "Pengguna",
+    toLabel: "Next.js UI",
+    inputLabel: "Teks Pertanyaan",
     inputPayload: `"Kenapa failure rate November 2026 naik drastis? Apa akar masalahnya dan apakah melanggar SLA?"`,
-    outputLabel: "HTTP POST Payload (JSON) + SSE Stream Request",
+    outputLabel: "Request SSE ke Backend",
     outputPayload: `POST /api/chat/stream
-{
-  "thread_id": "thr_demo_2026_11",
-  "message": "Kenapa failure rate November 2026 naik drastis? ...",
-  "provider": "deepseek"
-}`,
+{ "thread_id": "thr_demo_11", "provider": "deepseek", "message": "..." }`,
     purpose:
-      "Frontend langsung menampilkan bubble pesan user, mengunci tombol kirim agar tidak double-submit, lalu membuka koneksi streaming satu arah (Server-Sent Events) ke backend FastAPI.",
+      "Frontend menampilkan pesan user dan membuka jalur streaming satu arah (SSE) agar proses berpikir AI bisa terlihat real-time.",
     guardrailNote:
-      "Validasi input kosong & pengaman IME composition (Enter tidak langsung terkirim saat masih mengetik karakter khusus).",
+      "Tombol kirim otomatis dikunci selama proses berjalan agar tidak terjadi pengiriman ganda.",
   },
   {
     id: 2,
-    phase: "2. API Gateway & Routing",
-    title: "FastAPI Memvalidasi Request & Membuka Stream SSE",
+    phase: "API Gateway",
+    title: "FastAPI Validasi & Pilih Provider LLM",
     activeNode: "fastapi",
-    fromLabel: "Next.js Frontend",
-    toLabel: "FastAPI SSE Endpoint",
-    modulePath: "backend/app/api/chat.py",
-    inputLabel: "ChatStreamRequest (Pydantic Schema)",
-    inputPayload: `thread_id = "thr_demo_2026_11"
-provider  = "deepseek" (atau "openrouter" 3-model fallback)`,
-    outputLabel: "SSE Event Awal + Eksekusi Graph Async",
+    activeConnector: "ui-api",
+    fromLabel: "Next.js UI",
+    toLabel: "FastAPI SSE",
+    inputLabel: "JSON Request",
+    inputPayload: `thread_id: "thr_demo_11"
+provider : "deepseek" (atau "openrouter" 3-model fallback)`,
+    outputLabel: "Event Status Awal",
     outputPayload: `event: status
-data: {"step": "Memahami pertanyaan dan memeriksa memori sesi..."}`,
+data : "Memahami pertanyaan dan memeriksa memori sesi..."`,
     purpose:
-      "FastAPI memvalidasi struktur payload lewat Pydantic, memilih provider LLM yang diminta (DeepSeek atau OpenRouter dengan 3 model cadangan otomatis), lalu meneruskan thread_id ke LangGraph tanpa memblokir event loop.",
+      "FastAPI memvalidasi request, memilih model LLM yang dipakai, lalu meneruskan sesi ke LangGraph secara asynchronous.",
     guardrailNote:
-      "Dipasang step-buffer 180 karakter di layer SSE: kalimat basa-basi LLM sebelum memanggil tool (mis. 'Saya akan menghitung...') otomatis ditahan agar layar tetap bersih.",
+      "Dilengkapi buffer 180 karakter agar kalimat basa-basi LLM sebelum memanggil tool tidak muncul di layar.",
   },
   {
     id: 3,
-    phase: "3. Memori & Penalaran Awal",
-    title: "LangGraph Memuat Memori Sesi & Grounding Skema",
+    phase: "Penalaran Awal",
+    title: "ReAct Agent Baca Memori & Tentukan Langkah 1",
     activeNode: "agent",
     secondaryNode: "sqlite",
+    activeConnector: "api-graph",
     fromLabel: "FastAPI + SqliteSaver",
-    toLabel: "LangGraph StateGraph (Node: agent)",
-    modulePath: "backend/app/agent/graph.py & prompts.py",
-    inputLabel: "Riwayat Sesi (SqliteSaver) + Skema DuckDB Dinamis",
-    inputPayload: `Checkpoint thread_id="thr_demo_2026_11": 0 pesan sebelumnya
-Tabel tersedia: transactions (15.200 baris), monthly_summary, channel_breakdown
-Tools: [query_operational_data, search_operational_docs, generate_chart]`,
-    outputLabel: "Keputusan ReAct Putaran #1 (Tool Call SQL)",
-    outputPayload: `Thought: Pertanyaan minta penyebab lonjakan November 2026.
-         Cek dulu angka pastinya per bulan & kanal di DuckDB!
-Action : query_operational_data(sql="SELECT month, channel, ...")`,
+    toLabel: "LangGraph ReAct Agent",
+    inputLabel: "Memori Sesi + Daftar Skema Tabel",
+    inputPayload: `Riwayat chat : 0 pesan (sesi baru)
+Tabel DuckDB : transactions (15.200 baris), monthly_summary, channel_breakdown`,
+    outputLabel: "Keputusan Putaran #1 (Panggil SQL)",
+    outputPayload: `Thought: Cek dulu angka failure rate Okt vs Nov 2026 di DuckDB.
+Action : query_operational_data("SELECT month, channel, ...")`,
     purpose:
-      "Node agent tidak langsung menebak jawaban. Ia membaca daftar tabel DuckDB yang disuntikkan ke system prompt dan memutuskan langkah investigasi pertama: menarik fakta angka terlebih dahulu.",
+      "Agen tidak langsung menebak. Ia melihat skema tabel yang tersedia lalu memutuskan untuk mengecek angka pastinya lebih dulu.",
     guardrailNote:
-      "Single ReAct Agent (bukan router kaku SQL-vs-RAG), sehingga agen bebas menggabungkan SQL + pencarian dokumen + grafik dalam satu giliran.",
+      "Memakai Single ReAct Agent (bukan router kaku SQL vs RAG), jadi agen bisa menggabungkan SQL, dokumen, dan grafik dalam satu giliran.",
   },
   {
     id: 4,
-    phase: "4. Eksekusi Tool #1 — Analitik SQL",
-    title: "DuckDB Menjalankan Query OLAP Secara Read-Only",
+    phase: "Tool 1 - SQL",
+    title: "DuckDB Hitung Angka Transaksi (Read-Only)",
     activeNode: "duckdb",
-    fromLabel: "LangGraph (Node: tools)",
-    toLabel: "DuckDB Local (data/analytics.duckdb)",
-    modulePath: "backend/app/data/duckdb_repo.py",
-    inputLabel: "SQL Query dari Agen",
-    inputPayload: `SELECT strftime(timestamp, '%Y-%m') AS month, channel,
-       COUNT(*) AS total_tx,
-       ROUND(100.0 * SUM(CASE WHEN status='FAILED' THEN 1 ELSE 0 END) / COUNT(*), 2) AS fail_pct
+    activeConnector: "agent-tools",
+    fromLabel: "ReAct Agent",
+    toLabel: "DuckDB OLAP",
+    inputLabel: "Query SQL dari Agen",
+    inputPayload: `SELECT month, channel, ROUND(100.0 * failed / total, 2) AS fail_pct
 FROM transactions
-WHERE strftime(timestamp, '%Y-%m') IN ('2026-10', '2026-11')
-GROUP BY 1, 2 ORDER BY 1, fail_pct DESC`,
-    outputLabel: "Hasil Query + SSE Event sql_trace (12 ms)",
-    outputPayload: `2026-10 | Overall         | fail_pct =  3.82%
-2026-11 | Overall         | fail_pct =  7.54%
-2026-11 | Virtual Account | fail_pct = 17.01% (Dominan: GW_TIMEOUT_504, BANK_BCA_VA)`,
+WHERE month IN ('2026-10', '2026-11') GROUP BY 1, 2`,
+    outputLabel: "Hasil Tabel (12 ms)",
+    outputPayload: `2026-10 | Overall         | 3.82%
+2026-11 | Overall         | 7.54%
+2026-11 | Virtual Account | 17.01% (GW_TIMEOUT_504, BANK_BCA_VA)`,
     purpose:
-      "DuckDB menghitung agregasi atas 15.200 baris transaksi dalam belasan milidetik. Hasil tabel mentah dikembalikan ke agen sekaligus dikirim ke UI sebagai bukti Jejak Eksekusi SQL.",
+      "DuckDB menghitung agregasi 15.200 transaksi dalam belasan milidetik dan mengirimkan hasilnya sebagai bukti angka nyata.",
     guardrailNote:
-      "Koneksi dikunci read_only=True, menolak semua perintah selain SELECT/WITH, membatasi hasil maksimal 50 baris, dan mendukung self-correction SQL maksimal 3 kali jika ada syntax error.",
+      "Koneksi dikunci read_only=True, hanya mengizinkan SELECT/WITH, maksimal 50 baris, dan otomatis retry hingga 3x jika SQL error.",
   },
   {
     id: 5,
-    phase: "5. Siklus Balik ReAct (Observation)",
-    title: "Agen Membaca Temuan SQL & Memutuskan Cari Dokumen",
+    phase: "Siklus Balik",
+    title: "Agent Baca Hasil SQL & Lanjut Cari Dokumen",
     activeNode: "agent",
-    fromLabel: "Hasil Tool DuckDB",
-    toLabel: "LangGraph StateGraph (Node: agent — Putaran #2)",
-    modulePath: "backend/app/agent/graph.py",
-    inputLabel: "Observation dari DuckDB",
-    inputPayload: `Anomali terkonfirmasi:
-- Virtual Account Nov 2026 melonjak ke 17.01%
-- Error dominan: GW_TIMEOUT_504 & RATE_LIMIT_429 pada BANK_BCA_VA`,
-    outputLabel: "Keputusan ReAct Putaran #2 (Tool Call RAG)",
-    outputPayload: `Thought: Angka sudah jelas, tapi penyebab teknis & batas SLA ada di dokumen SOP/insiden.
-Action : search_operational_docs(
-           query="GW_TIMEOUT_504 BANK_BCA_VA Virtual Account SLA November 2026"
-         )`,
+    activeConnector: "tools-agent",
+    fromLabel: "Hasil DuckDB",
+    toLabel: "ReAct Agent (Putaran #2)",
+    inputLabel: "Temuan Anomali SQL",
+    inputPayload: `Virtual Account Nov 2026 melonjak ke 17.01%
+Error terbanyak: GW_TIMEOUT_504 pada BANK_BCA_VA`,
+    outputLabel: "Keputusan Putaran #2 (Panggil RAG)",
+    outputPayload: `Thought: Angka sudah ketemu, sekarang cari akar masalah & batas SLA di dokumen.
+Action : search_operational_docs("GW_TIMEOUT_504 BANK_BCA_VA SLA")`,
     purpose:
-      "Inilah inti kekuatan LangGraph cyclic loop (agent <-> tools). Agen memakai hasil temuan SQL sebagai kata kunci pencarian yang jauh lebih tajam untuk langkah RAG berikutnya.",
+      "Hasil SQL dipakai agen untuk menyusun kata kunci pencarian dokumen yang jauh lebih tepat sasaran.",
     guardrailNote:
-      "Total putaran tool dibatasi maksimal 6 kali (tool_round_cap) agar agen tidak pernah terjebak infinite loop.",
+      "Jumlah putaran loop dibatasi maksimal 6 kali agar agen tidak pernah berputar tanpa henti.",
   },
   {
     id: 6,
-    phase: "6. Eksekusi Tool #2 — Hybrid RAG",
-    title: "Qdrant + FastEmbed Mencari Akar Masalah & Batas SLA",
+    phase: "Tool 2 - RAG",
+    title: "Qdrant Hybrid Search Cari Insiden & SLA",
     activeNode: "qdrant",
-    fromLabel: "LangGraph (Node: tools)",
-    toLabel: "Qdrant Local + FastEmbed (Dense + BM25)",
-    modulePath: "backend/app/data/qdrant_repo.py",
-    inputLabel: "Query Pencarian Hibrida (Tanpa API Eksternal)",
-    inputPayload: `Dense (MiniLM Multilingual 384d): menangkap makna "lonjakan gagal & batas SLA"
-Sparse (BM25)                   : mencocokkan kode persis "GW_TIMEOUT_504", "BANK_BCA_VA"
-Fusion                          : Reciprocal Rank Fusion (RRF), top_k = 5`,
-    outputLabel: "Top Chunks + Metadata Sitasi (RRF Score)",
-    outputPayload: `[1] Laporan_Insiden_Operasional_Gateway.txt (INC-2026-1112):
-    Rilis GW-REL-2026.11.12 menurunkan max_pool_connections 200 -> 25 di BANK_BCA_VA
-    (12-26 Nov). Hotfix GW-HF-2026.11.27 memulihkan VA ke 2.47%.
-[2] Kamus_Kode_Error_dan_SLA_Kanal.docx (Bagian SLA Virtual Account):
-    Batas SLA P1 Virtual Account = 8% (17.01% -> MELANGGAR SLA P1).`,
+    activeConnector: "agent-tools",
+    fromLabel: "ReAct Agent",
+    toLabel: "Qdrant + FastEmbed",
+    inputLabel: "Pencarian Hibrida Lokal (CPU)",
+    inputPayload: `Dense (MiniLM) : tangkap makna "lonjakan gagal & batas SLA"
+Sparse (BM25)  : cocokkan kode persis "GW_TIMEOUT_504", "BANK_BCA_VA"`,
+    outputLabel: "2 Dokumen Teratas (RRF Fusion)",
+    outputPayload: `[1] Insiden INC-2026-1112: pool BANK_BCA_VA turun 200 -> 25 (12-26 Nov),
+    pulih ke 2.47% setelah hotfix GW-HF-2026.11.27.
+[2] Kamus SLA: batas P1 Virtual Account = 8% (17.01% melanggar SLA).`,
     purpose:
-      "Menggabungkan kecerdasan semantik bahasa Indonesia (Dense) dengan ketepatan kode teknis (BM25) secara lokal di CPU (biaya Rp 0). Setiap potongan membawa metadata file dan bagian untuk sitasi.",
+      "Menggabungkan pencarian makna kalimat (Dense) dan kecocokan kode teknis (BM25) secara lokal tanpa biaya API embedding.",
     guardrailNote:
-      "Evaluasi kuantitatif membuktikan Hybrid Search meningkatkan MRR dari 0,8889 (Dense saja) menjadi 0,9167 dengan Hit@5 = 100%.",
+      "Hybrid Search terbukti menaikkan akurasi ranking (MRR) dari 0,8889 menjadi 0,9167 dengan Hit@5 = 100%.",
   },
   {
     id: 7,
-    phase: "7. Eksekusi Tool #3 — Visualisasi",
-    title: "Agen Menyusun Spesifikasi Grafik Interaktif",
+    phase: "Tool 3 - Chart",
+    title: "Susun Spesifikasi Grafik Interaktif",
     activeNode: "chart",
-    fromLabel: "LangGraph (Node: agent -> tools — Putaran #3)",
-    toLabel: "Tool generate_chart (JSON Schema)",
-    modulePath: "backend/app/agent/tools.py",
-    inputLabel: "Data Numerik Terverifikasi dari DuckDB",
-    inputPayload: `title  : "Tren Failure Rate Bulanan (Agu - Nov 2026)"
-type   : "bar"
-series : [Agu: 3.10%, Sep: 3.65%, Okt: 3.82%, Nov: 7.54%]`,
-    outputLabel: "SSE Event chart_spec Tervalidasi",
-    outputPayload: `event: chart
-data: {
-  "chart_type": "bar",
-  "title": "Tren Failure Rate Bulanan (Agu - Nov 2026)",
-  "x_key": "month",
-  "y_keys": ["failure_rate_pct"],
-  "data": [{"month": "2026-08", "failure_rate_pct": 3.1}, ...]
-}`,
+    activeConnector: "agent-tools",
+    fromLabel: "ReAct Agent (Putaran #3)",
+    toLabel: "Tool Generate Chart",
+    inputLabel: "Angka Terverifikasi dari DuckDB",
+    inputPayload: `Tipe : bar chart
+Data : Agu 3.10% | Sep 3.65% | Okt 3.82% | Nov 7.54%`,
+    outputLabel: "JSON Chart untuk Recharts",
+    outputPayload: `{ "chart_type": "bar", "title": "Tren Failure Rate Bulanan",
+  "data": [{"month": "2026-10", "fail_pct": 3.82}, {"month": "2026-11", "fail_pct": 7.54}] }`,
     purpose:
-      "Daripada menyuruh LLM menggambar kode HTML/SVG yang rawan rusak, agen cukup mengeluarkan JSON terstruktur. Frontend merendernya memakai komponen Recharts yang responsif dan interaktif.",
+      "Agen menghasilkan JSON terstruktur sehingga frontend bisa langsung merender grafik interaktif yang rapi dan responsif.",
     guardrailNote:
-      "Semua angka dalam chart wajib berasal dari hasil query DuckDB di sesi yang sama — dilarang mengarang titik data.",
+      "Setiap titik data grafik wajib berasal dari query DuckDB, bukan angka karangan LLM.",
   },
   {
     id: 8,
-    phase: "8. Sintesis & Simpan Memori",
-    title: "Agen Merangkum Jawaban Berbukti & Menyimpan Checkpoint",
+    phase: "Sintesis & Memori",
+    title: "Rangkum Jawaban & Simpan Riwayat Sesi",
     activeNode: "agent",
     secondaryNode: "sqlite",
-    fromLabel: "Bukti SQL + Chunks Qdrant + Chart JSON",
-    toLabel: "DeepSeek / OpenRouter LLM + SqliteSaver",
-    modulePath: "backend/app/agent/runtime.py",
-    inputLabel: "Seluruh Bukti Terverifikasi di StateGraph",
-    inputPayload: `- Angka DuckDB: 3.82% -> 7.54%, Virtual Account 17.01%
-- Insiden Qdrant: INC-2026-1112 (pool 200 -> 25), SLA P1 8%
-- Chart JSON: siap tampil`,
-    outputLabel: "Stream Token Jawaban + Checkpoint Tersimpan di SQLite",
-    outputPayload: `event: token -> "Lonjakan failure rate November 2026 (3,82% menjadi 7,54%) dipicu oleh..."
-                 "...melanggar batas SLA P1 sebesar 8% [Sumber: Kamus_Kode_Error...]"
-SqliteSaver  -> COMMIT state ke data/checkpoints.sqlite (thread_id="thr_demo_2026_11")`,
+    activeConnector: "tools-agent",
+    fromLabel: "Bukti SQL + Qdrant + Chart",
+    toLabel: "LLM + SqliteSaver",
+    inputLabel: "Kumpulan Bukti Lengkap",
+    inputPayload: `- DuckDB : 3.82% -> 7.54%, Virtual Account 17.01%
+- Qdrant : INC-2026-1112 (pool 200 -> 25), batas SLA P1 8%`,
+    outputLabel: "Stream Jawaban + Simpan Checkpoint",
+    outputPayload: `Token  : "Lonjakan failure rate Nov 2026 dipicu insiden INC-2026-1112 [1]..."
+SQLite : Checkpoint thread_id="thr_demo_11" tersimpan permanen`,
     purpose:
-      "LLM menyusun jawaban bahasa Indonesia yang runtut dari gabungan bukti SQL dan dokumen, sambil menandai sumber dengan tag sitasi. Di saat yang sama, SqliteSaver menyimpan seluruh riwayat agar pertanyaan lanjutan tetap nyambung.",
+      "LLM merangkum seluruh bukti menjadi jawaban bahasa Indonesia yang jelas sambil menyimpan konteks percakapan ke SQLite.",
     guardrailNote:
-      "Teruji pada 15 skenario Golden Dataset: 100% Fact Match (15/15) dan Faithfulness 1,000 tanpa halusinasi.",
+      "Hasil uji 15 skenario Golden Dataset mencapai 100% Fact Match (15/15) dan Faithfulness 1,000.",
   },
   {
     id: 9,
-    phase: "9. Render Akhir di Layar User",
-    title: "Frontend Menampilkan Jawaban, Grafik, Toggletip Sitasi & Jejak SQL",
+    phase: "Layar User",
+    title: "Tampilkan Jawaban, Grafik & Bukti Audit",
     activeNode: "response",
-    fromLabel: "FastAPI SSE Stream (event: token, chart, sql, citation, done)",
-    toLabel: "Layar Pengguna (Next.js UI)",
-    modulePath: "frontend/src/components/chat/markdown-content.tsx & evidence-trace.tsx",
-    inputLabel: "Gabungan SSE Events yang Diterima Browser",
-    inputPayload: `- Markdown teks dengan tag [Sumber: ...]
-- Payload chart_spec (Recharts)
-- Daftar query SQL + hasil eksekusi
-- Metadata 2 dokumen sumber Qdrant`,
-    outputLabel: "Tampilan Akhir yang Bersih & Dapat Diaudit",
-    outputPayload: `1. Jawaban ringkas dengan badge angka sitasi [1] [2] (hover/klik untuk baca sumber lengkap)
-2. Grafik batang Recharts interaktif dengan tooltip
-3. Panel lipat "Jejak Eksekusi SQL" & "Referensi Dokumen" untuk verifikasi instan`,
+    activeConnector: "graph-ui",
+    fromLabel: "FastAPI SSE Stream",
+    toLabel: "Layar Pengguna",
+    inputLabel: "Stream Event (token, chart, sql, citation)",
+    inputPayload: `Teks jawaban + JSON grafik + query SQL + 2 metadata dokumen`,
+    outputLabel: "Tampilan Akhir di Chat",
+    outputPayload: `- Jawaban bersih dengan tombol sitasi kecil [1] [2] (hover/klik)
+- Grafik Recharts interaktif
+- Panel lipat Jejak SQL & Sumber Dokumen`,
     purpose:
-      "Memberikan pengalaman baca yang nyaman bagi tim operasional tanpa polusi teks sitasi panjang di tiap kalimat, namun tetap 100% transparan karena setiap angka dan klaim bisa diaudit dalam satu klik.",
+      "Pengguna langsung mendapat jawaban ringkas yang nyaman dibaca, namun tetap bisa mengaudit setiap angka dan dokumen sumbernya.",
     guardrailNote:
-      "Parser sitasi mengubah [Sumber: ...] menjadi popover aksesibel (React 19 popoverTarget) dan seluruh transisi menghormati prefers-reduced-motion.",
+      "Tag sumber otomatis diubah menjadi popover ringkas agar layar tetap bersih tanpa mengurangi transparansi.",
   },
 ];
