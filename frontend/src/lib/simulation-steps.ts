@@ -147,11 +147,30 @@ Sparse (BM25)  : cocokkan kode persis "GW_TIMEOUT_504", "BANK_BCA_VA"`,
   },
   {
     id: 7,
+    phase: "Siklus Balik",
+    title: "Agent Baca Hasil Qdrant & Putuskan Buat Grafik",
+    activeNode: "agent",
+    activeConnector: "tools-agent",
+    fromLabel: "Hasil Qdrant RAG",
+    toLabel: "ReAct Agent (Putaran #3)",
+    inputLabel: "Observation dari Qdrant + DuckDB",
+    inputPayload: `- Angka DuckDB : 3.82% -> 7.54%, Virtual Account 17.01%
+- Dokumen Qdrant: INC-2026-1112 + melanggar SLA P1 (8%)`,
+    outputLabel: "Keputusan Putaran #3 (Panggil Chart)",
+    outputPayload: `Thought: Data angka & penyebab sudah lengkap. Buat grafik tren agar mudah dibaca.
+Action : generate_chart(chart_type="bar", title="Tren Failure Rate Bulanan", ...)`,
+    purpose:
+      "Setiap hasil tool selalu kembali ke LLM dulu (bukan loncat antar-tool). Setelah melihat bukti sudah lengkap, LLM-lah yang memutuskan apakah perlu membuat grafik.",
+    guardrailNote:
+      "Di LangGraph, antar-tool tidak pernah berkomunikasi langsung - semua keputusan tetap melewati node agent.",
+  },
+  {
+    id: 8,
     phase: "Tool 3 - Chart",
     title: "Susun Spesifikasi Grafik Interaktif",
     activeNode: "chart",
     activeConnector: "agent-tools",
-    fromLabel: "ReAct Agent (Putaran #3)",
+    fromLabel: "ReAct Agent",
     toLabel: "Tool Generate Chart",
     inputLabel: "Angka Terverifikasi dari DuckDB",
     inputPayload: `Tipe : bar chart
@@ -160,12 +179,12 @@ Data : Agu 3.10% | Sep 3.65% | Okt 3.82% | Nov 7.54%`,
     outputPayload: `{ "chart_type": "bar", "title": "Tren Failure Rate Bulanan",
   "data": [{"month": "2026-10", "fail_pct": 3.82}, {"month": "2026-11", "fail_pct": 7.54}] }`,
     purpose:
-      "Agen menghasilkan JSON terstruktur sehingga frontend bisa langsung merender grafik interaktif yang rapi dan responsif.",
+      "Tool memvalidasi struktur JSON dari LLM agar frontend bisa langsung merender grafik Recharts yang rapi dan responsif.",
     guardrailNote:
       "Setiap titik data grafik wajib berasal dari query DuckDB, bukan angka karangan LLM.",
   },
   {
-    id: 8,
+    id: 9,
     phase: "Sintesis & Memori",
     title: "Rangkum Jawaban & Simpan Riwayat Sesi",
     activeNode: "agent",
@@ -175,17 +194,18 @@ Data : Agu 3.10% | Sep 3.65% | Okt 3.82% | Nov 7.54%`,
     toLabel: "LLM + SqliteSaver",
     inputLabel: "Kumpulan Bukti Lengkap",
     inputPayload: `- DuckDB : 3.82% -> 7.54%, Virtual Account 17.01%
-- Qdrant : INC-2026-1112 (pool 200 -> 25), batas SLA P1 8%`,
+- Qdrant : INC-2026-1112 (pool 200 -> 25), batas SLA P1 8%
+- Chart  : JSON grafik siap tampil`,
     outputLabel: "Stream Jawaban + Simpan Checkpoint",
     outputPayload: `Token  : "Lonjakan failure rate Nov 2026 dipicu insiden INC-2026-1112 [1]..."
 SQLite : Checkpoint thread_id="thr_demo_11" tersimpan permanen`,
     purpose:
-      "LLM merangkum seluruh bukti menjadi jawaban bahasa Indonesia yang jelas sambil menyimpan konteks percakapan ke SQLite.",
+      "Setelah tool grafik selesai, alur kembali sekali lagi ke LLM untuk merangkum seluruh bukti menjadi jawaban akhir sekaligus menyimpan memori ke SQLite.",
     guardrailNote:
       "Hasil uji 15 skenario Golden Dataset mencapai 100% Fact Match (15/15) dan Faithfulness 1,000.",
   },
   {
-    id: 9,
+    id: 10,
     phase: "Layar User",
     title: "Tampilkan Jawaban, Grafik & Bukti Audit",
     activeNode: "response",
