@@ -66,8 +66,8 @@ function FlowNodeCard({
       onClick={() => onSelect(nodeId)}
       aria-current={isActive ? "step" : undefined}
       className={cn(
-        "group relative flex w-full flex-col justify-between rounded-xl border text-left transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-        compact ? "p-2.5" : "p-3",
+        "group relative flex w-full flex-col justify-center rounded-xl border text-left transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        compact ? "p-2.5" : "px-3.5 py-3",
         isActive
           ? "sim-node-active border-primary bg-primary/[0.08] shadow-sm ring-1 ring-primary/35"
           : isSecondary
@@ -340,7 +340,7 @@ export function DataFlowSimulation() {
           aria-label="Diagram Aliran Data Horizontal"
           className="rounded-xl border border-border bg-card p-4 shadow-[0_1px_3px_rgba(15,23,42,0.04)]"
         >
-          <div className="grid items-stretch gap-2.5 lg:grid-cols-[minmax(0,0.85fr)_auto_minmax(0,0.85fr)_auto_minmax(0,2.4fr)_auto_minmax(0,0.9fr)]">
+          <div className="grid items-center gap-2.5 lg:grid-cols-[minmax(0,0.85fr)_auto_minmax(0,0.85fr)_auto_minmax(0,2.4fr)_auto_minmax(0,0.9fr)]">
             {/* 1. Next.js UI */}
             <FlowNodeCard
               nodeId="frontend"
