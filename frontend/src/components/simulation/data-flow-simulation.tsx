@@ -7,6 +7,7 @@ import {
   ArrowRight,
   ArrowUpDown,
   BarChart3,
+  Binary,
   BookOpen,
   Bot,
   Check,
@@ -14,9 +15,15 @@ import {
   ChevronRight,
   Cpu,
   Database,
+  FileCheck2,
+  FileSpreadsheet,
+  FolderKanban,
   HardDrive,
+  Layers,
+  MessageSquareText,
   Monitor,
   RotateCcw,
+  Scissors,
   Server,
   ShieldCheck,
   Workflow,
@@ -24,8 +31,11 @@ import {
 
 import { Button } from "@/components/ui/button";
 import {
+  DATASET_STEPS,
+  DATASET_SUMMARY,
   SIMULATION_QUESTION,
   SIMULATION_STEPS,
+  type SimulationMode,
   type SimulationNodeId,
 } from "@/lib/simulation-steps";
 import { cn } from "@/lib/utils";
@@ -158,21 +168,34 @@ function HorizontalConnector({ active }: { active: boolean }) {
 }
 
 export function DataFlowSimulation() {
+  const [mode, setMode] = useState<SimulationMode>("query");
   const [stepIndex, setStepIndex] = useState(0);
   const [direction, setDirection] = useState<"next" | "prev">("next");
-  const totalSteps = SIMULATION_STEPS.length;
-  const currentStep = SIMULATION_STEPS[stepIndex];
+
+  const activeSteps = mode === "query" ? SIMULATION_STEPS : DATASET_STEPS;
+  const safeIndex = Math.min(stepIndex, activeSteps.length - 1);
+  const totalSteps = activeSteps.length;
+  const currentStep = activeSteps[safeIndex];
+
+  const handleModeChange = useCallback((nextMode: SimulationMode) => {
+    setMode((prev) => {
+      if (prev === nextMode) return prev;
+      setDirection("next");
+      setStepIndex(0);
+      return nextMode;
+    });
+  }, []);
 
   const visitedNodes = useMemo(() => {
     const visited = new Set<SimulationNodeId>();
-    for (let i = 0; i <= stepIndex; i++) {
-      visited.add(SIMULATION_STEPS[i].activeNode);
-      if (SIMULATION_STEPS[i].secondaryNode) {
-        visited.add(SIMULATION_STEPS[i].secondaryNode!);
+    for (let i = 0; i <= safeIndex; i++) {
+      visited.add(activeSteps[i].activeNode);
+      if (activeSteps[i].secondaryNode) {
+        visited.add(activeSteps[i].secondaryNode!);
       }
     }
     return visited;
-  }, [stepIndex]);
+  }, [activeSteps, safeIndex]);
 
   const handlePrev = useCallback(() => {
     setDirection("prev");
@@ -191,9 +214,9 @@ export function DataFlowSimulation() {
 
   const handleSelectNode = useCallback(
     (nodeId: SimulationNodeId) => {
-      const nextIdx = SIMULATION_STEPS.findIndex(
+      const nextIdx = activeSteps.findIndex(
         (s, idx) =>
-          idx > stepIndex &&
+          idx > safeIndex &&
           (s.activeNode === nodeId || s.secondaryNode === nodeId),
       );
       if (nextIdx !== -1) {
@@ -201,15 +224,15 @@ export function DataFlowSimulation() {
         setStepIndex(nextIdx);
         return;
       }
-      const firstIdx = SIMULATION_STEPS.findIndex(
+      const firstIdx = activeSteps.findIndex(
         (s) => s.activeNode === nodeId || s.secondaryNode === nodeId,
       );
       if (firstIdx !== -1) {
-        setDirection(firstIdx >= stepIndex ? "next" : "prev");
+        setDirection(firstIdx >= safeIndex ? "next" : "prev");
         setStepIndex(firstIdx);
       }
     },
-    [stepIndex],
+    [activeSteps, safeIndex],
   );
 
   useEffect(() => {
@@ -232,30 +255,83 @@ export function DataFlowSimulation() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [handleNext, handlePrev]);
 
-  const progressPct = Math.round(((stepIndex + 1) / totalSteps) * 100);
-  const isLoopActive = ["agent", "sqlite", "duckdb", "qdrant", "chart"].includes(
-    currentStep.activeNode,
-  );
+  const progressPct = Math.round(((safeIndex + 1) / totalSteps) * 100);
+
+  const isQueryLoopActive = [
+    "agent",
+    "sqlite",
+    "duckdb",
+    "qdrant",
+    "chart",
+  ].includes(currentStep.activeNode);
   const isToolLoopConnectorActive =
     currentStep.activeConnector === "agent-tools" ||
     currentStep.activeConnector === "tools-agent";
 
+  const isDatasetTracksActive = [
+    "duckdb_ingest",
+    "schema_grounding",
+    "doc_chunking",
+    "fastembed",
+    "qdrant_store",
+  ].includes(currentStep.activeNode);
+
   return (
     <div className="flex min-h-dvh flex-col bg-background text-foreground">
-      {/* Compact Sticky Header */}
+      {/* Compact Sticky Header with Mode Switcher */}
       <header className="sticky top-0 z-20 border-b border-border bg-card/95 backdrop-blur-sm">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-sm">
-              <Workflow className="h-4 w-4" aria-hidden="true" />
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2.5 px-4 py-2.5 sm:px-6">
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-sm">
+                <Workflow className="h-4 w-4" aria-hidden="true" />
+              </div>
+              <span className="text-sm font-semibold tracking-tight text-foreground sm:text-[15px]">
+                Simulation
+              </span>
             </div>
-            <span className="text-sm font-semibold tracking-tight text-foreground sm:text-[15px]">
-              Simulation
-            </span>
+
+            {/* Mode Switcher in Navbar */}
+            <div
+              role="tablist"
+              aria-label="Pilih mode simulasi aliran data"
+              className="inline-flex items-center rounded-lg border border-border bg-muted/70 p-0.5"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === "query"}
+                onClick={() => handleModeChange("query")}
+                className={cn(
+                  "inline-flex h-7 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition-all",
+                  mode === "query"
+                    ? "bg-card text-primary shadow-xs ring-1 ring-border/80"
+                    : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                <MessageSquareText className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Alur Pertanyaan</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === "dataset"}
+                onClick={() => handleModeChange("dataset")}
+                className={cn(
+                  "inline-flex h-7 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition-all",
+                  mode === "dataset"
+                    ? "bg-card text-primary shadow-xs ring-1 ring-border/80"
+                    : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                <FolderKanban className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Alur Dataset</span>
+              </button>
+            </div>
           </div>
 
           <div className="flex items-center gap-2.5">
-            <span className="hidden text-xs text-muted-foreground sm:inline">
+            <span className="hidden text-xs text-muted-foreground md:inline">
               Navigasi:{" "}
               <kbd className="rounded border border-border bg-muted px-1.5 py-0.5 font-mono text-[10px]">
                 ←
@@ -276,28 +352,34 @@ export function DataFlowSimulation() {
       </header>
 
       <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-4 px-4 py-4 sm:px-6">
-        {/* Compact Question & Controls Bar */}
+        {/* Compact Banner & Step Controls */}
         <section className="rounded-xl border border-border bg-card px-4 py-3.5 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
           <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
             <div className="min-w-0 flex-1">
               <p className="text-xs font-medium text-muted-foreground">
-                Simulasi Pertanyaan
+                {mode === "query"
+                  ? "Simulasi Alur Pertanyaan User"
+                  : "Simulasi Persiapan & Indexing Dataset"}
               </p>
               <p className="mt-0.5 text-sm font-semibold text-foreground">
-                &ldquo;{SIMULATION_QUESTION}&rdquo;
+                {mode === "query"
+                  ? `"${SIMULATION_QUESTION}"`
+                  : DATASET_SUMMARY}
               </p>
             </div>
 
             <div className="flex shrink-0 items-center gap-2">
               <span className="mr-1 text-xs font-medium tabular-nums text-muted-foreground">
-                Langkah <strong className="text-foreground">{currentStep.id}</strong> / {totalSteps}
+                Langkah{" "}
+                <strong className="text-foreground">{currentStep.id}</strong> /{" "}
+                {totalSteps}
               </span>
               <Button
                 type="button"
                 variant="outline"
                 size="sm"
                 onClick={handleReset}
-                disabled={stepIndex === 0}
+                disabled={safeIndex === 0}
                 aria-label="Reset simulasi"
                 className="h-8 w-8 p-0"
               >
@@ -308,7 +390,7 @@ export function DataFlowSimulation() {
                 variant="outline"
                 size="sm"
                 onClick={handlePrev}
-                disabled={stepIndex === 0}
+                disabled={safeIndex === 0}
                 className="h-8 gap-1 px-3 text-xs font-medium"
               >
                 <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
@@ -318,7 +400,7 @@ export function DataFlowSimulation() {
                 type="button"
                 size="sm"
                 onClick={handleNext}
-                disabled={stepIndex === totalSteps - 1}
+                disabled={safeIndex === totalSteps - 1}
                 className="h-8 gap-1 px-3.5 text-xs font-medium shadow-sm"
               >
                 <span>Next</span>
@@ -337,162 +419,311 @@ export function DataFlowSimulation() {
 
         {/* HORIZONTAL ARCHITECTURE FLOW DIAGRAM */}
         <section
+          key={mode}
           aria-label="Diagram Aliran Data Horizontal"
-          className="rounded-xl border border-border bg-card p-4 shadow-[0_1px_3px_rgba(15,23,42,0.04)]"
+          className="tab-panel-enter rounded-xl border border-border bg-card p-4 shadow-[0_1px_3px_rgba(15,23,42,0.04)]"
         >
-          <div className="grid items-center gap-2.5 lg:grid-cols-[minmax(0,0.85fr)_auto_minmax(0,0.85fr)_auto_minmax(0,2.4fr)_auto_minmax(0,0.9fr)]">
-            {/* 1. Next.js UI */}
-            <FlowNodeCard
-              nodeId="frontend"
-              title="1. Next.js UI"
-              subtitle="Input pertanyaan & buka stream SSE"
-              icon={<Monitor className="h-4 w-4" aria-hidden="true" />}
-              activeNode={currentStep.activeNode}
-              secondaryNode={currentStep.secondaryNode}
-              visitedNodes={visitedNodes}
-              stepKey={stepIndex}
-              onSelect={handleSelectNode}
-            />
+          {mode === "query" ? (
+            <div className="grid items-center gap-2.5 lg:grid-cols-[minmax(0,0.85fr)_auto_minmax(0,0.85fr)_auto_minmax(0,2.4fr)_auto_minmax(0,0.9fr)]">
+              <FlowNodeCard
+                nodeId="frontend"
+                title="1. Next.js UI"
+                subtitle="Input pertanyaan & buka stream SSE"
+                icon={<Monitor className="h-4 w-4" aria-hidden="true" />}
+                activeNode={currentStep.activeNode}
+                secondaryNode={currentStep.secondaryNode}
+                visitedNodes={visitedNodes}
+                stepKey={safeIndex}
+                onSelect={handleSelectNode}
+              />
 
-            <HorizontalConnector active={currentStep.activeConnector === "ui-api"} />
+              <HorizontalConnector
+                active={currentStep.activeConnector === "ui-api"}
+              />
 
-            {/* 2. FastAPI SSE */}
-            <FlowNodeCard
-              nodeId="fastapi"
-              title="2. FastAPI SSE"
-              subtitle="Validasi request & pilih DeepSeek / OpenRouter"
-              icon={<Server className="h-4 w-4" aria-hidden="true" />}
-              activeNode={currentStep.activeNode}
-              secondaryNode={currentStep.secondaryNode}
-              visitedNodes={visitedNodes}
-              stepKey={stepIndex}
-              onSelect={handleSelectNode}
-            />
+              <FlowNodeCard
+                nodeId="fastapi"
+                title="2. FastAPI SSE"
+                subtitle="Validasi request & pilih DeepSeek / OpenRouter"
+                icon={<Server className="h-4 w-4" aria-hidden="true" />}
+                activeNode={currentStep.activeNode}
+                secondaryNode={currentStep.secondaryNode}
+                visitedNodes={visitedNodes}
+                stepKey={safeIndex}
+                onSelect={handleSelectNode}
+              />
 
-            <HorizontalConnector active={currentStep.activeConnector === "api-graph"} />
+              <HorizontalConnector
+                active={currentStep.activeConnector === "api-graph"}
+              />
 
-            {/* 3. LangGraph ReAct Loop Container */}
-            <div
-              className={cn(
-                "flex flex-col justify-between rounded-xl border-2 border-dashed p-3 transition-colors duration-200",
-                isLoopActive
-                  ? "border-primary/45 bg-primary/[0.025]"
-                  : "border-border bg-muted/20",
-              )}
-            >
-              <div className="mb-2 flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-primary">
-                  <Cpu className="h-3.5 w-3.5" aria-hidden="true" />
-                  3. LangGraph ReAct Loop (agent ↔ tools)
-                </span>
+              <div
+                className={cn(
+                  "flex flex-col justify-between rounded-xl border-2 border-dashed p-3 transition-colors duration-200",
+                  isQueryLoopActive
+                    ? "border-primary/45 bg-primary/[0.025]"
+                    : "border-border bg-muted/20",
+                )}
+              >
+                <div className="mb-2 flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-primary">
+                    <Cpu className="h-3.5 w-3.5" aria-hidden="true" />
+                    3. LangGraph ReAct Loop (agent ↔ tools)
+                  </span>
+                </div>
+
+                <div className="grid gap-2 sm:grid-cols-[1.35fr_1fr]">
+                  <FlowNodeCard
+                    nodeId="agent"
+                    title="ReAct Agent (LLM)"
+                    subtitle="Penalaran & pilih tool"
+                    icon={<Bot className="h-3.5 w-3.5" aria-hidden="true" />}
+                    activeNode={currentStep.activeNode}
+                    secondaryNode={currentStep.secondaryNode}
+                    visitedNodes={visitedNodes}
+                    stepKey={safeIndex}
+                    onSelect={handleSelectNode}
+                    compact
+                  />
+                  <FlowNodeCard
+                    nodeId="sqlite"
+                    title="SqliteSaver"
+                    subtitle="Memori per thread_id"
+                    icon={<HardDrive className="h-3.5 w-3.5" aria-hidden="true" />}
+                    activeNode={currentStep.activeNode}
+                    secondaryNode={currentStep.secondaryNode}
+                    visitedNodes={visitedNodes}
+                    stepKey={safeIndex}
+                    onSelect={handleSelectNode}
+                    compact
+                  />
+                </div>
+
+                <div className="my-1.5 flex items-center justify-center">
+                  <span
+                    className={cn(
+                      "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-medium transition-all duration-200",
+                      isToolLoopConnectorActive
+                        ? "bg-primary/15 text-primary ring-1 ring-primary/25"
+                        : "text-muted-foreground",
+                    )}
+                  >
+                    <ArrowUpDown className="h-3 w-3" aria-hidden="true" />
+                    {currentStep.activeConnector === "tools-agent"
+                      ? "Hasil tool kembali ke Agent"
+                      : "Panggil tool & terima bukti"}
+                  </span>
+                </div>
+
+                <div className="grid gap-2 sm:grid-cols-3">
+                  <FlowNodeCard
+                    nodeId="duckdb"
+                    title="DuckDB SQL"
+                    subtitle="Query read-only"
+                    icon={<Database className="h-3.5 w-3.5" aria-hidden="true" />}
+                    activeNode={currentStep.activeNode}
+                    secondaryNode={currentStep.secondaryNode}
+                    visitedNodes={visitedNodes}
+                    stepKey={safeIndex}
+                    onSelect={handleSelectNode}
+                    compact
+                  />
+                  <FlowNodeCard
+                    nodeId="qdrant"
+                    title="Qdrant RAG"
+                    subtitle="Dense + BM25"
+                    icon={<BookOpen className="h-3.5 w-3.5" aria-hidden="true" />}
+                    activeNode={currentStep.activeNode}
+                    secondaryNode={currentStep.secondaryNode}
+                    visitedNodes={visitedNodes}
+                    stepKey={safeIndex}
+                    onSelect={handleSelectNode}
+                    compact
+                  />
+                  <FlowNodeCard
+                    nodeId="chart"
+                    title="Chart JSON"
+                    subtitle="Spec Recharts"
+                    icon={<BarChart3 className="h-3.5 w-3.5" aria-hidden="true" />}
+                    activeNode={currentStep.activeNode}
+                    secondaryNode={currentStep.secondaryNode}
+                    visitedNodes={visitedNodes}
+                    stepKey={safeIndex}
+                    onSelect={handleSelectNode}
+                    compact
+                  />
+                </div>
               </div>
 
-              {/* Top row inside loop: Agent + SqliteSaver */}
-              <div className="grid gap-2 sm:grid-cols-[1.35fr_1fr]">
-                <FlowNodeCard
-                  nodeId="agent"
-                  title="ReAct Agent (LLM)"
-                  subtitle="Penalaran & pilih tool"
-                  icon={<Bot className="h-3.5 w-3.5" aria-hidden="true" />}
-                  activeNode={currentStep.activeNode}
-                  secondaryNode={currentStep.secondaryNode}
-                  visitedNodes={visitedNodes}
-                  stepKey={stepIndex}
-                  onSelect={handleSelectNode}
-                  compact
-                />
-                <FlowNodeCard
-                  nodeId="sqlite"
-                  title="SqliteSaver"
-                  subtitle="Memori per thread_id"
-                  icon={<HardDrive className="h-3.5 w-3.5" aria-hidden="true" />}
-                  activeNode={currentStep.activeNode}
-                  secondaryNode={currentStep.secondaryNode}
-                  visitedNodes={visitedNodes}
-                  stepKey={stepIndex}
-                  onSelect={handleSelectNode}
-                  compact
-                />
-              </div>
+              <HorizontalConnector
+                active={currentStep.activeConnector === "graph-ui"}
+              />
 
-              {/* Bi-directional loop indicator */}
-              <div className="my-1.5 flex items-center justify-center">
-                <span
-                  className={cn(
-                    "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-medium transition-all duration-200",
-                    isToolLoopConnectorActive
-                      ? "bg-primary/15 text-primary ring-1 ring-primary/25"
-                      : "text-muted-foreground",
-                  )}
-                >
-                  <ArrowUpDown className="h-3 w-3" aria-hidden="true" />
-                  {currentStep.activeConnector === "tools-agent"
-                    ? "Hasil tool kembali ke Agent"
-                    : "Panggil tool & terima bukti"}
-                </span>
-              </div>
-
-              {/* Bottom row inside loop: 3 Orthogonal Tools */}
-              <div className="grid gap-2 sm:grid-cols-3">
-                <FlowNodeCard
-                  nodeId="duckdb"
-                  title="DuckDB SQL"
-                  subtitle="Query read-only"
-                  icon={<Database className="h-3.5 w-3.5" aria-hidden="true" />}
-                  activeNode={currentStep.activeNode}
-                  secondaryNode={currentStep.secondaryNode}
-                  visitedNodes={visitedNodes}
-                  stepKey={stepIndex}
-                  onSelect={handleSelectNode}
-                  compact
-                />
-                <FlowNodeCard
-                  nodeId="qdrant"
-                  title="Qdrant RAG"
-                  subtitle="Dense + BM25"
-                  icon={<BookOpen className="h-3.5 w-3.5" aria-hidden="true" />}
-                  activeNode={currentStep.activeNode}
-                  secondaryNode={currentStep.secondaryNode}
-                  visitedNodes={visitedNodes}
-                  stepKey={stepIndex}
-                  onSelect={handleSelectNode}
-                  compact
-                />
-                <FlowNodeCard
-                  nodeId="chart"
-                  title="Chart JSON"
-                  subtitle="Spec Recharts"
-                  icon={<BarChart3 className="h-3.5 w-3.5" aria-hidden="true" />}
-                  activeNode={currentStep.activeNode}
-                  secondaryNode={currentStep.secondaryNode}
-                  visitedNodes={visitedNodes}
-                  stepKey={stepIndex}
-                  onSelect={handleSelectNode}
-                  compact
-                />
-              </div>
+              <FlowNodeCard
+                nodeId="response"
+                title="4. Layar User"
+                subtitle="Jawaban, grafik, sitasi [1] & SQL"
+                icon={<ShieldCheck className="h-4 w-4" aria-hidden="true" />}
+                activeNode={currentStep.activeNode}
+                secondaryNode={currentStep.secondaryNode}
+                visitedNodes={visitedNodes}
+                stepKey={safeIndex}
+                onSelect={handleSelectNode}
+              />
             </div>
+          ) : (
+            <div className="grid items-center gap-2.5 lg:grid-cols-[minmax(0,0.85fr)_auto_minmax(0,0.85fr)_auto_minmax(0,2.55fr)_auto_minmax(0,0.85fr)]">
+              {/* 1. Raw Dataset Sources */}
+              <FlowNodeCard
+                nodeId="raw_files"
+                title="1. Sumber Dataset"
+                subtitle="CSV / XLSX & PDF / DOCX / TXT"
+                icon={<FileSpreadsheet className="h-4 w-4" aria-hidden="true" />}
+                activeNode={currentStep.activeNode}
+                secondaryNode={currentStep.secondaryNode}
+                visitedNodes={visitedNodes}
+                stepKey={safeIndex}
+                onSelect={handleSelectNode}
+              />
 
-            <HorizontalConnector active={currentStep.activeConnector === "graph-ui"} />
+              <HorizontalConnector
+                active={currentStep.activeConnector === "raw-validator"}
+              />
 
-            {/* 4. Final Response */}
-            <FlowNodeCard
-              nodeId="response"
-              title="4. Layar User"
-              subtitle="Jawaban, grafik, sitasi [1] & SQL"
-              icon={<ShieldCheck className="h-4 w-4" aria-hidden="true" />}
-              activeNode={currentStep.activeNode}
-              secondaryNode={currentStep.secondaryNode}
-              visitedNodes={visitedNodes}
-              stepKey={stepIndex}
-              onSelect={handleSelectNode}
-            />
-          </div>
+              {/* 2. File Validator & Router */}
+              <FlowNodeCard
+                nodeId="validator"
+                title="2. Validasi & Routing"
+                subtitle="Cek format, <= 10 MB & pisah jalur"
+                icon={<FileCheck2 className="h-4 w-4" aria-hidden="true" />}
+                activeNode={currentStep.activeNode}
+                secondaryNode={currentStep.secondaryNode}
+                visitedNodes={visitedNodes}
+                stepKey={safeIndex}
+                onSelect={handleSelectNode}
+              />
+
+              <HorizontalConnector
+                active={currentStep.activeConnector === "validator-tracks"}
+              />
+
+              {/* 3. Dual-Track Processing Container */}
+              <div
+                className={cn(
+                  "flex flex-col gap-2.5 rounded-xl border-2 border-dashed p-3 transition-colors duration-200",
+                  isDatasetTracksActive
+                    ? "border-primary/45 bg-primary/[0.025]"
+                    : "border-border bg-muted/20",
+                )}
+              >
+                {/* Upper Track: Structured Data */}
+                <div>
+                  <div className="mb-1.5 flex items-center justify-between">
+                    <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-primary">
+                      <Database className="h-3 w-3" aria-hidden="true" />
+                      Jalur Tabel Terstruktur (CSV / Excel)
+                    </span>
+                  </div>
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    <FlowNodeCard
+                      nodeId="duckdb_ingest"
+                      title="3. Ingest DuckDB"
+                      subtitle="Konversi jadi tabel kolumnar OLAP"
+                      icon={<Database className="h-3.5 w-3.5" aria-hidden="true" />}
+                      activeNode={currentStep.activeNode}
+                      secondaryNode={currentStep.secondaryNode}
+                      visitedNodes={visitedNodes}
+                      stepKey={safeIndex}
+                      onSelect={handleSelectNode}
+                      compact
+                    />
+                    <FlowNodeCard
+                      nodeId="schema_grounding"
+                      title="4. Schema Grounding"
+                      subtitle="Ekstrak kolom, tanggal & kategori"
+                      icon={<Layers className="h-3.5 w-3.5" aria-hidden="true" />}
+                      activeNode={currentStep.activeNode}
+                      secondaryNode={currentStep.secondaryNode}
+                      visitedNodes={visitedNodes}
+                      stepKey={safeIndex}
+                      onSelect={handleSelectNode}
+                      compact
+                    />
+                  </div>
+                </div>
+
+                {/* Lower Track: Unstructured Documents */}
+                <div className="border-t border-border/70 pt-2">
+                  <div className="mb-1.5 flex items-center justify-between">
+                    <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-primary">
+                      <BookOpen className="h-3 w-3" aria-hidden="true" />
+                      Jalur Dokumen Teks (PDF / DOCX / TXT)
+                    </span>
+                  </div>
+                  <div className="grid gap-2 sm:grid-cols-3">
+                    <FlowNodeCard
+                      nodeId="doc_chunking"
+                      title="5. Heading Chunking"
+                      subtitle="Potong teks + wariskan judul"
+                      icon={<Scissors className="h-3.5 w-3.5" aria-hidden="true" />}
+                      activeNode={currentStep.activeNode}
+                      secondaryNode={currentStep.secondaryNode}
+                      visitedNodes={visitedNodes}
+                      stepKey={safeIndex}
+                      onSelect={handleSelectNode}
+                      compact
+                    />
+                    <FlowNodeCard
+                      nodeId="fastembed"
+                      title="6. FastEmbed Lokal"
+                      subtitle="Dense 384d + Sparse BM25"
+                      icon={<Binary className="h-3.5 w-3.5" aria-hidden="true" />}
+                      activeNode={currentStep.activeNode}
+                      secondaryNode={currentStep.secondaryNode}
+                      visitedNodes={visitedNodes}
+                      stepKey={safeIndex}
+                      onSelect={handleSelectNode}
+                      compact
+                    />
+                    <FlowNodeCard
+                      nodeId="qdrant_store"
+                      title="7. Qdrant Storage"
+                      subtitle="Simpan vektor + metadata sitasi"
+                      icon={<BookOpen className="h-3.5 w-3.5" aria-hidden="true" />}
+                      activeNode={currentStep.activeNode}
+                      secondaryNode={currentStep.secondaryNode}
+                      visitedNodes={visitedNodes}
+                      stepKey={safeIndex}
+                      onSelect={handleSelectNode}
+                      compact
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <HorizontalConnector
+                active={currentStep.activeConnector === "tracks-ready"}
+              />
+
+              {/* 4. Ready in Agent */}
+              <FlowNodeCard
+                nodeId="agent_ready"
+                title="8. Siap Dipakai AI"
+                subtitle="Langsung aktif tanpa restart server"
+                icon={<Bot className="h-4 w-4" aria-hidden="true" />}
+                activeNode={currentStep.activeNode}
+                secondaryNode={currentStep.secondaryNode}
+                visitedNodes={visitedNodes}
+                stepKey={safeIndex}
+                onSelect={handleSelectNode}
+              />
+            </div>
+          )}
         </section>
 
         {/* SIMPLIFIED STEP DETAIL CARD */}
         <section
-          key={`${currentStep.id}-${direction}`}
+          key={`${mode}-${currentStep.id}-${direction}`}
           aria-label="Penjelasan Langkah Aktif"
           className={cn(
             "flex flex-col gap-4 rounded-xl border border-border bg-card p-5 shadow-[0_1px_3px_rgba(15,23,42,0.04)]",
@@ -514,7 +745,10 @@ export function DataFlowSimulation() {
               <span className="rounded-md bg-muted px-2 py-0.5 font-medium text-foreground">
                 {currentStep.fromLabel}
               </span>
-              <ArrowRight className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+              <ArrowRight
+                className="h-3.5 w-3.5 text-primary"
+                aria-hidden="true"
+              />
               <span className="rounded-md bg-primary/10 px-2 py-0.5 font-semibold text-primary">
                 {currentStep.toLabel}
               </span>
