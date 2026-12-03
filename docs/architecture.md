@@ -15,7 +15,7 @@ It addresses all five operational question archetypes from the specification:
 
 ## 2. Layered Architecture & Dependency Direction
 
-![Layered architecture](architecture.svg)
+![Alur sistem end-to-end](architecture.svg)
 
 ### Strict Dependency Invariants (Enforced by `.harness/arch-rules.json`)
 1. `frontend/` communicates **only** with `backend/app/api/` via HTTP/SSE (`NEXT_PUBLIC_API_BASE_URL`). It never imports database clients or holds `DEEPSEEK_API_KEY`.

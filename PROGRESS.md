@@ -32,7 +32,7 @@
 - [x] **Feature `F10` (`passing`)**: Homepage copy simplification and navbar cleanup.
   - Rewrote the hero description in plain Bahasa Indonesia (no DuckDB, hybrid retrieval, or model names).
   - Removed the three technical status pills (`DuckDB Read-Only`, `Hybrid Dense + BM25`, model-active badge) from the navbar, keeping only product identity and the `Data & Dokumen` action.
-  - Simplified `README.md` to application overview, architecture, installation, testing, and example questions; removed trade-off/ADR detail and category labels, documented OpenRouter setup, and replaced the Mermaid diagram with `docs/architecture.svg`.
+  - Simplified `README.md` to application overview, architecture, installation, testing, and example questions; removed trade-off/ADR detail and category labels, documented OpenRouter setup, and replaced the Mermaid diagram with an end-to-end vector flow diagram (`docs/architecture.svg`).
 
 ## In Progress
 

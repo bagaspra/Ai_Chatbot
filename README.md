@@ -16,7 +16,9 @@ Setiap jawaban angka dapat diaudit melalui panel jejak SQL, dan setiap jawaban p
 
 ## Arsitektur
 
-![Arsitektur sistem](docs/architecture.svg)
+![Alur sistem dari pertanyaan sampai jawaban](docs/architecture.svg)
+
+Diagram di atas menunjukkan perjalanan satu pertanyaan: dari frontend, masuk ke API, diproses oleh agen ReAct beserta tiga tool-nya, lalu hasilnya dikembalikan sebagai jawaban, grafik, dan jejak bukti.
 
 Alur sistem terdiri dari empat lapisan:
 
