@@ -57,7 +57,7 @@ export function AnalyticsChart({ spec }: AnalyticsChartProps) {
 
   if (!validated.ok) {
     return (
-      <div className="mt-3 flex items-center gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-700 dark:text-amber-300">
+      <div className="mt-3 flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
         <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
         <span>Grafik dilewati: {validated.reason}</span>
       </div>
@@ -68,7 +68,7 @@ export function AnalyticsChart({ spec }: AnalyticsChartProps) {
   const primarySeries = chart.series[0];
 
   return (
-    <figure className="mt-3 rounded-xl border border-border bg-card p-4 shadow-sm">
+    <figure className="mt-3 rounded-xl border border-border bg-card p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
       <figcaption className="mb-3 flex items-center justify-between gap-2">
         <span className="flex items-center gap-2 text-xs font-semibold text-foreground sm:text-sm">
           <BarChart3 className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />

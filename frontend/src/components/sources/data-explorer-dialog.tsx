@@ -171,6 +171,10 @@ export function DataExplorerDialog({
 
   async function handleUploadSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    // Capture the form synchronously: React nulls `event.currentTarget` after the
+    // handler yields, so reading it after `await uploadSourceFile()` throws and
+    // turns a successful upload into a misleading error message.
+    const formEl = event.currentTarget;
     setUploadError(null);
     setUploadSuccess(null);
 
@@ -184,7 +188,6 @@ export function DataExplorerDialog({
       const result = await uploadSourceFile(selectedFile);
       setUploadSuccess(result);
       setSelectedFile(null);
-      const formEl = event.currentTarget;
       formEl.reset();
       await loadSources();
     } catch (err) {

@@ -69,17 +69,17 @@ export function EvidenceTrace({ sqlTraces, docCitations }: EvidenceTraceProps) {
                       {trace.purpose || `Kueri Analitik #${idx + 1}`}
                     </span>
                     <div className="flex items-center gap-1.5">
-                      <Badge variant="secondary" className="text-[10px]">
+                      <Badge variant="secondary" className="text-[10px] tabular-nums">
                         {trace.row_count} baris{trace.truncated ? " (dipangkas 50)" : ""}
                       </Badge>
-                      <Badge variant="outline" className="text-[10px]">
+                      <Badge variant="outline" className="text-[10px] tabular-nums">
                         {trace.execution_ms.toFixed(1)} ms
                       </Badge>
                     </div>
                   </div>
 
-                  <div className="rounded bg-slate-950 p-2.5 font-mono text-[11px] leading-relaxed text-slate-100 overflow-x-auto">
-                    <div className="mb-1 flex items-center gap-1 text-[10px] uppercase tracking-wider text-slate-400">
+                  <div className="overflow-x-auto rounded-md border border-border bg-slate-50 p-2.5 font-mono text-[11px] leading-relaxed text-slate-800">
+                    <div className="mb-1 flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
                       <Code2 className="h-3 w-3" aria-hidden="true" />
                       <span>DuckDB Read-Only SQL</span>
                     </div>
@@ -87,7 +87,7 @@ export function EvidenceTrace({ sqlTraces, docCitations }: EvidenceTraceProps) {
                   </div>
 
                   {trace.error ? (
-                    <p className="rounded bg-red-500/10 px-2.5 py-1.5 text-red-600 dark:text-red-400">
+                    <p className="rounded-md border border-red-200 bg-red-50 px-2.5 py-1.5 text-red-700">
                       {trace.error}
                     </p>
                   ) : (
