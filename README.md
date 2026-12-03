@@ -204,7 +204,7 @@ Saat mempresentasikan sistem secara langsung di `http://localhost:3000`:
 │   ├── scripts/
 │   │   ├── seed_data.py        # Generator deterministik transaksi CSV/XLSX & dokumen PDF/DOCX/TXT
 │   │   └── evaluate_system.py  # 3-Layer Hybrid Evaluation CLI (--mode deterministic | full)
-│   └── tests/             # 53 pytest unit, recall, E2E, dan evaluation benchmark tests
+│   └── tests/             # 55 pytest unit, recall, E2E, dan evaluation benchmark tests
 ├── frontend/
 │   ├── src/
 │   │   ├── app/           # Next.js 15.5 App Router & modern CSS rules
