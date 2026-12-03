@@ -20,18 +20,27 @@ Setiap jawaban angka dapat diaudit melalui panel jejak SQL, dan setiap jawaban p
 
 ## Arsitektur
 
-![Alur sistem dari pertanyaan sampai jawaban](docs/architecture.svg)
+![Arsitektur Alur Pertanyaan dan Alur Dataset](docs/architecture.svg)
 
-Diagram di atas menunjukkan perjalanan satu pertanyaan: dari frontend, masuk ke API, diproses oleh agen ReAct beserta tiga tool-nya, lalu hasilnya dikembalikan sebagai jawaban, grafik, dan jejak bukti.
+Sistem dibagi menjadi dua alur horizontal yang juga dapat dicoba langkah demi langkah lewat menu **Simulation** (`/simulation`) di dalam aplikasi:
 
-Alur sistem terdiri dari empat lapisan:
+### 1. Alur Pertanyaan User (Query Flow)
+1. **Next.js UI** mengirim pertanyaan pengguna dan membuka koneksi streaming satu arah (**SSE**).
+2. **FastAPI SSE** memvalidasi payload, memilih provider LLM (**DeepSeek** atau **OpenRouter** dengan 3 model fallback otomatis), lalu meneruskan `thread_id` ke LangGraph.
+3. **LangGraph ReAct Loop (`agent <-> tools`)** bernalar secara bertahap bersama memori sesi **SqliteSaver**. Setiap kali butuh bukti, agen memanggil salah satu dari tiga tool lalu menerima hasilnya kembali sebelum memutuskan langkah berikutnya:
+   - **DuckDB SQL (`query_operational_data`)**: Kueri analitik OLAP `read_only=True` dengan batas aman 50 baris dan *self-correction* otomatis.
+   - **Qdrant RAG (`search_operational_docs`)**: Pencarian hibrida (*Dense Multilingual* + *Sparse BM25* via *Reciprocal Rank Fusion*).
+   - **Chart JSON (`generate_chart`)**: Spesifikasi JSON tervalidasi untuk dirender menjadi grafik interaktif Recharts.
+4. **Layar User** menampilkan jawaban bahasa Indonesia, grafik interaktif, tombol sitasi ringkas `[1]`, serta panel audit **Jejak Eksekusi SQL**.
 
-- **Frontend Next.js** menampilkan chat streaming, grafik interaktif, panel bukti SQL dan sitasi, serta penjelajah data.
-- **API FastAPI** menangani streaming SSE, riwayat percakapan, dan endpoint sumber data.
-- **Agen LangGraph** menjalankan satu siklus ReAct dengan tiga tool: kueri SQL, pencarian dokumen, dan pembuatan grafik. Percakapan disimpan per thread menggunakan SQLite.
-- **Penyimpanan lokal** memakai DuckDB untuk data transaksi dengan koneksi read-only dan batas 50 baris, serta Qdrant Local dengan FastEmbed untuk pencarian dokumen hybrid dense dan BM25.
+### 2. Alur Persiapan Dataset (Ingestion Flow)
+1. **Sumber Dataset** berasal dari data awal (`seed_data`) maupun unggahan baru pengguna lewat menu **Data & Dokumen**.
+2. **Validasi & Routing** memeriksa format berkas, batas ukuran (`<= 10 MB`), serta memisahkan jalur pemrosesan:
+   - **Jalur Tabel Terstruktur (`.csv`, `.xlsx`)**: Diubah menjadi tabel kolumnar di **DuckDB**, lalu diekstrak profil kolom, rentang tanggal, dan kategorinya (*Schema Grounding*) ke prompt agen.
+   - **Jalur Dokumen Teks (`.pdf`, `.docx`, `.txt`, `.md`)**: Dipotong berbasis judul (*Heading-Aware Chunking*), diubah menjadi pasangan vektor *Dense 384d + Sparse BM25* di CPU lokal oleh **FastEmbed**, lalu disimpan ke **Qdrant Local** beserta metadata sumber.
+3. **Siap Dipakai AI**: Skema tabel dan indeks dokumen baru langsung aktif di ruang chat (*hot-refresh*) tanpa perlu me-restart server.
 
-Seluruh komponen berjalan lokal tanpa Docker. Batas antar lapisan diperiksa otomatis oleh `scripts/check-arch.sh`.
+Seluruh komponen berjalan lokal tanpa Docker, dan batas antar lapisan kode dijaga otomatis oleh `scripts/check-arch.sh`.
 
 ## Instalasi
 
