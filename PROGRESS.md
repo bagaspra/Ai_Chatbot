@@ -3,9 +3,9 @@
 ## Current State
 
 - **Last Updated:** 2026-12-03
-- **Last Commit:** `1203572` (F09 changes uncommitted) | `init.sh` backend/arch baseline: `passing`; frontend verified via PowerShell
-- **Current Objective:** Completed Feature `F09` (`Conversational Grounding, Tone & Answer Calibration`) — **All 9/9 Features Complete (`VCR = 9/9 = 1.00`)**
-- **Active Feature:** None (`9` passing: `F01`–`F09`, `0` active — `VCR = 9/9 = 1.00`)
+- **Last Commit:** `983ed85` (F09) / F10 changes uncommitted | `init.sh` backend/arch baseline: `passing`; frontend verified via PowerShell
+- **Current Objective:** Completed Feature `F10` (`Homepage Copy Simplification & Navbar Cleanup`) — **All 10/10 Features Complete (`VCR = 10/10 = 1.00`)**
+- **Active Feature:** None (`10` passing: `F01`–`F10`, `0` active — `VCR = 10/10 = 1.00`)
 - **Test Status:** Backend `pytest` (`55/55` passing incl. live DeepSeek, `ruff` 0 errors) | 3-Layer Eval (`100%` SQL Valid, `100%` Fact Match, `0.9167` Hybrid MRR, `0.997` Faithfulness, `1.000` Completeness) | Frontend `tsc`, `eslint`, `node --test` (`10/10` passing), and `next build` passing
 
 ## What's Done
@@ -29,10 +29,13 @@
   - Rewrote Category A–E starter prompts in natural, polite Indonesian (no slang) with unit-test enforcement.
   - Added adaptive verbosity: simple count answers dropped to ~400 chars with no unsolicited recommendations; investigations remain ~3.569 chars with citations.
   - Fixed `scripts/verify-feature.sh` stdin consumption so multi-layer gates actually run every layer.
+- [x] **Feature `F10` (`passing`)**: Homepage copy simplification and navbar cleanup.
+  - Rewrote the hero description in plain Bahasa Indonesia (no DuckDB, hybrid retrieval, or model names).
+  - Removed the three technical status pills (`DuckDB Read-Only`, `Hybrid Dense + BM25`, model-active badge) from the navbar, keeping only product identity and the `Data & Dokumen` action.
 
 ## In Progress
 
-- [ ] None (`WIP=0`; all features `F01`–`F09` verified `passing`).
+- [ ] None (`WIP=0`; all features `F01`–`F10` verified `passing`).
 
 ## Next Steps
 
@@ -46,7 +49,7 @@
 ## Files Modified
 
 - `frontend/src/components/sources/data-explorer-dialog.tsx`
-- `frontend/src/components/chat/chat-workspace.tsx`, `frontend/src/app/globals.css`
+- `frontend/src/components/chat/{chat-workspace.tsx,starter-prompts.tsx}`, `frontend/src/app/globals.css`
 - `frontend/src/lib/{api-types.ts,api-client.ts,workspace-meta.mjs,citation-parser.mjs}`, `frontend/ARCHITECTURE.md`
 - `backend/app/agent/prompts.py`, `backend/tests/test_agent_graph.py`
 - `backend/app/data/qdrant_repo.py`

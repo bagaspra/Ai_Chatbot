@@ -269,6 +269,36 @@
         }
       ],
       "evidence": "All 3 layers + check-arch passed at 2026-12-03T05:53:57Z (commit: 1203572) via scripts/verify-feature.sh F09"
+    },
+    {
+      "id": "F10",
+      "name": "Homepage Copy Simplification & Navbar Cleanup",
+      "description": "Make the first screen understandable to non-technical business users by replacing implementation jargon in the hero description with plain Bahasa Indonesia, and remove the three technical status pills from the navbar (DuckDB Read-Only, Hybrid Dense + BM25, and the active model badge) while keeping the Data & Dokumen action.",
+      "behavior": "The landing screen explains the chatbot's value without database or retrieval jargon, and the navbar shows only the product identity and the Data & Dokumen action.",
+      "dependencies": [
+        "F07"
+      ],
+      "status": "done",
+      "state": "passing",
+      "verification": "bash scripts/verify-feature.sh F10",
+      "layers": [
+        {
+          "label": "Layer 1: TypeScript & Lint Checks",
+          "cmd": "cmd.exe /c \"cd frontend && npm run check && npm run lint\"",
+          "repair": "Remove unused imports and fix TypeScript or ESLint errors after the copy/navbar change."
+        },
+        {
+          "label": "Layer 2: Frontend Unit Tests",
+          "cmd": "cmd.exe /c \"cd frontend && npm test\"",
+          "repair": "Restore frontend tests if the copy change affected shared metadata or rendering helpers."
+        },
+        {
+          "label": "Layer 3: Production Build",
+          "cmd": "cmd.exe /c \"cd frontend && npm run build\"",
+          "repair": "Resolve Next.js build errors caused by removed imports or navbar markup."
+        }
+      ],
+      "evidence": "All 3 layers + check-arch passed at 2026-12-03T06:07:55Z (commit: 983ed85) via scripts/verify-feature.sh F10"
     }
   ]
 }

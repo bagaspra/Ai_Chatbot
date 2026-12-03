@@ -21,9 +21,10 @@ export function StarterPrompts({ onSelectPrompt, disabled = false }: StarterProm
           AI-Powered Data Analytics Chatbot
         </h1>
         <p className="max-w-[68ch] text-sm leading-relaxed text-muted-foreground">
-          Eksplorasi data transaksi DuckDB, telusuri akar peningkatan kegagalan, dan
-          rujuk prosedur SOP bersitasi dalam satu percakapan Bahasa Indonesia. Pilih
-          contoh pertanyaan di bawah atau ketik pertanyaan Anda sendiri.
+          Tanyakan apa saja tentang data transaksi dan prosedur kerja dengan bahasa
+          sehari-hari. Anda bisa melihat angka, membandingkan periode, mencari penyebab
+          masalah, hingga menelusuri dokumen sumbernya. Pilih contoh pertanyaan di bawah
+          atau ketik pertanyaan Anda sendiri.
         </p>
       </div>
 

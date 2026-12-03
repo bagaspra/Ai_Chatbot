@@ -2,13 +2,10 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  Activity,
   AlertTriangle,
   BarChart3,
   Bot,
   Clock,
-  Database,
-  FileSearch,
   FolderOpen,
   Loader2,
   Menu,
@@ -24,7 +21,6 @@ import {
 } from "@/components/chat/thread-sidebar";
 import { EvidenceTrace } from "@/components/evidence/evidence-trace";
 import { DataExplorerDialog } from "@/components/sources/data-explorer-dialog";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   deleteThread,
@@ -268,32 +264,6 @@ export function ChatWorkspace() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="hidden items-center gap-1.5 rounded-md bg-muted/70 px-2.5 py-1 text-[11px] font-medium text-muted-foreground sm:inline-flex">
-              <Database className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-              DuckDB Read-Only
-            </span>
-            <span className="hidden items-center gap-1.5 rounded-md bg-muted/70 px-2.5 py-1 text-[11px] font-medium text-muted-foreground md:inline-flex">
-              <FileSearch className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-              Hybrid Dense + BM25
-            </span>
-            <Badge
-              variant={health ? "secondary" : "outline"}
-              className="gap-1.5 border-border/80 bg-muted/70 px-2.5 py-1 text-[11px] font-medium text-foreground"
-            >
-              <Activity
-                className={
-                  health
-                    ? "h-3.5 w-3.5 text-emerald-600"
-                    : "h-3.5 w-3.5 text-muted-foreground"
-                }
-                aria-hidden="true"
-              />
-              {health
-                ? health.llm_configured
-                  ? `${health.llm_model} aktif`
-                  : "API terhubung (LLM key belum diisi)"
-                : "Backend belum terhubung"}
-            </Badge>
             <Button
               type="button"
               variant="outline"

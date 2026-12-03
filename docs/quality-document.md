@@ -20,7 +20,7 @@ Quality scorecard across product domains and architectural layers for the **AI-P
 | Hybrid Document RAG (`Qdrant + FastEmbed`) | `F04` | **A** | Passing (`test_qdrant_repo.py` 4/4, `test_rag_recall.py` 5/5) | High | Stable | Local Dense+BM25 RRF hybrid search & heading-aware chunking complete | 2026-12-01 |
 | ReAct Investigation Agent (`LangGraph`) | `F05` | **A** | Passing (`test_agent_graph.py` 10/10, `test_agent_integration.py` 2/2 incl. live DeepSeek) | High | Stable | Single ReAct graph, 3 tools, bounded retries & SqliteSaver memory complete | 2026-12-03 |
 | Streaming Chat & Sources API (`FastAPI`) | `F01`, `F06` | **A** | Passing (`test_health.py` 3/3, `test_api_sse.py` 2/2, `test_api_sources.py` 3/3, `e2e/test_chat_flow.py` 1/1) | High | Stable | Health, SSE chat stream, thread history & safe source upload complete | 2026-12-01 |
-| Interactive Analytics UI (`Next.js`) | `F01`, `F07`, `F08` | **A** | Passing (`tsc`, `eslint`, `10/10` tests, `next build`) | High | Stable | Streaming chat, Evidence Trace, Recharts & Data Explorer complete | 2026-12-03 |
+| Interactive Analytics UI (`Next.js`) | `F01`, `F07`, `F08`, `F10` | **A** | Passing (`tsc`, `eslint`, `10/10` tests, `next build`) | High | Stable | Streaming chat, Evidence Trace, Recharts, Data Explorer, plain-language homepage copy | 2026-12-03 |
 | Conversational Grounding & Answer Calibration | `F09` | **A** | Passing (prompt tests `10/10`, frontend `10/10`, live casual probes) | High | Stable | Relative dates, arithmetic/Markdown consistency, natural polite starters, adaptive verbosity | 2026-12-03 |
 | 3-Layer Hybrid Evaluation & Docs | `F08` | **A** | Passing (`test_eval_suite.py` 3/3, `evaluate_system.py --mode full`) | High | Stable | 15-question Golden Dataset (`100%` Fact Match, `0.997` Faithfulness) & `README.md` complete | 2026-12-03 |
 
@@ -38,6 +38,12 @@ Quality scorecard across product domains and architectural layers for the **AI-P
 ---
 
 ## Change History
+
+### 2026-12-03 (Session F10 — Homepage Copy & Navbar Cleanup)
+- **Changes:** Implemented `F10` (`Homepage Copy Simplification & Navbar Cleanup`): rewrote the hero description in `frontend/src/components/chat/starter-prompts.tsx` using plain business Bahasa Indonesia, and removed the `DuckDB Read-Only`, `Hybrid Dense + BM25`, and model-status pills from `frontend/src/components/chat/chat-workspace.tsx` along with their now-unused imports.
+- **Verification:** `bash scripts/verify-feature.sh F10` passed all three layers (`tsc` + `eslint`, frontend `10/10` tests, `next build`) plus the architecture gate.
+- **Domains promoted:** `Interactive Analytics UI (Next.js)` copy updated for non-technical users; no grade change (remains `A`).
+- **Next review trigger:** Pre-demo rehearsal.
 
 ### 2026-12-03 (Session F09 — Conversational Polish)
 - **Changes:** Implemented `F09` (`Conversational Grounding, Tone & Answer Calibration`): explicit time context plus relative-date mapping in `backend/app/agent/prompts.py`, arithmetic/Markdown consistency rules, frontend `normalizeMarkdown` guard for collapsed bold spans (`frontend/src/lib/citation-parser.mjs`), natural-polite Category A–E starter prompts (`frontend/src/lib/workspace-meta.mjs`), and adaptive answer verbosity (short for simple counts, full evidence for investigations). Live probes: simple count `400` chars with no unsolicited recommendations; investigation `3.569` chars with citations; relative-date question correctly states data ends `30 November 2026`.
