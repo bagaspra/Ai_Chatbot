@@ -1,5 +1,9 @@
 # Neural Operational Analytics - AI-Powered Data Analytics Chatbot
 
+> **Technical Assessment Submission**
+> Prepared by **Bagas Prasetyo** for PT Neural Technologies Indonesia - AI Engineer technical test, December 2026.
+> Submitted solely for evaluation purposes. All rights reserved.
+
 **Technical Test - AI Engineer (PT Neural Technologies Indonesia)**
 
 Platform chatbot analitik operasional berbahasa Indonesia untuk mengeksplorasi data transaksi, mencari prosedur SOP dan laporan insiden, menampilkan grafik, serta menelusuri akar masalah lintas sumber dalam satu percakapan.

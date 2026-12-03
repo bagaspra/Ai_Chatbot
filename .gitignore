@@ -36,6 +36,15 @@ data/uploads/
 .agent/
 .agents/
 .impeccable/
+.claude/
+.harness/
+
+# Personal AI-tooling scaffolding (not part of the deliverable)
+AGENTS.md
+PROGRESS.md
+feature_list.json
+session-handoff.md
+docs/quality-document.md
 
 # OS / Editor
 .DS_Store

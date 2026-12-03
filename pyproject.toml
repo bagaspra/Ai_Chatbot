@@ -2,7 +2,7 @@
 name = "rag-analytics-chatbot"
 version = "0.1.0"
 description = "AI-Powered Data Analytics Chatbot — FastAPI, Thin LangGraph, DeepSeek, DuckDB & Qdrant Hybrid RAG"
-readme = "AGENTS.md"
+readme = "README.md"
 requires-python = ">=3.11"
 
 [tool.pytest.ini_options]

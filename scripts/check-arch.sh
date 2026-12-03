@@ -17,9 +17,9 @@ fi
 "$PY" -c "
 import json, pathlib, re, sys
 
-rules_path = pathlib.Path('.harness/arch-rules.json')
+rules_path = pathlib.Path('scripts/arch-rules.json')
 if not rules_path.is_file():
-    sys.exit('ERROR: .harness/arch-rules.json not found.')
+    sys.exit('ERROR: scripts/arch-rules.json not found.')
 
 data = json.loads(rules_path.read_text(encoding='utf-8'))
 rules = data.get('rules', [])

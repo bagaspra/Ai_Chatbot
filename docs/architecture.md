@@ -17,7 +17,7 @@ It addresses all five operational question archetypes from the specification:
 
 ![Alur sistem end-to-end](architecture.svg)
 
-### Strict Dependency Invariants (Enforced by `.harness/arch-rules.json`)
+### Strict Dependency Invariants (Enforced by `scripts/arch-rules.json`)
 1. `frontend/` communicates **only** with `backend/app/api/` via HTTP/SSE (`NEXT_PUBLIC_API_BASE_URL`). It never imports database clients or holds `DEEPSEEK_API_KEY`.
 2. `backend/app/api/` handles HTTP validation, file upload sanitization, and SSE serialization. It **never** executes raw SQL strings or FastEmbed models directly.
 3. `backend/app/agent/` orchestrates `StateGraph`, `deepseek-chat`, and tool wrappers calling `backend/app/data/` repositories.
