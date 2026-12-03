@@ -29,6 +29,14 @@ data/*.sqlite-shm
 data/*.sqlite-wal
 .harness/traces/traces.jsonl
 
+# Runtime uploaded sources (local demo data only)
+data/uploads/
+
+# Local agent tooling artifacts
+.agent/
+.agents/
+.impeccable/
+
 # OS / Editor
 .DS_Store
 Thumbs.db
