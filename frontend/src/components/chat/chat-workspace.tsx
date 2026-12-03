@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   AlertTriangle,
@@ -10,6 +11,7 @@ import {
   Loader2,
   Menu,
   User,
+  Workflow,
 } from "lucide-react";
 import { AnalyticsChart } from "@/components/charts/analytics-chart";
 import { ChatComposer } from "@/components/chat/chat-composer";
@@ -264,6 +266,13 @@ export function ChatWorkspace() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2 text-xs">
+            <Link
+              href="/simulation"
+              className="inline-flex h-7 items-center gap-1.5 rounded-md border border-border bg-card px-2.5 text-xs font-medium text-foreground shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-colors hover:bg-accent"
+            >
+              <Workflow className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+              <span>Simulation</span>
+            </Link>
             <Button
               type="button"
               variant="outline"
