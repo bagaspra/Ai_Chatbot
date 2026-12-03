@@ -5,6 +5,21 @@
  */
 
 const CITATION_REGEX = /\[Sumber:\s*([^\]]+)\]/gi;
+const COLLAPSED_BOLD_REGEX = /\*{4,}/g;
+
+/**
+ * Normalize Markdown artifacts that LLMs occasionally emit, such as two bold
+ * spans collapsed into `****`. The split keeps both spans readable instead of
+ * silently merging two headings.
+ *
+ * @param {string} markdown
+ */
+export function normalizeMarkdown(markdown) {
+  if (!markdown || typeof markdown !== "string") {
+    return "";
+  }
+  return markdown.replace(COLLAPSED_BOLD_REGEX, "**\n\n**");
+}
 
 /**
  * Parse the inner text of `[Sumber: ...]` into structured fields.
@@ -62,7 +77,7 @@ export function extractInlineCitations(markdown) {
   /** @type {Array<{ index: number, raw: string, sourceFile: string, section: string, pageOrPart: string }>} */
   const citations = [];
 
-  const formattedMarkdown = markdown.replace(CITATION_REGEX, (_match, inner) => {
+  const formattedMarkdown = normalizeMarkdown(markdown).replace(CITATION_REGEX, (_match, inner) => {
     const cleaned = String(inner).trim();
     const key = cleaned.toLowerCase();
     let entry = byKey.get(key);

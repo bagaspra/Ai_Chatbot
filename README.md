@@ -18,6 +18,8 @@ Platform chatbot analitik operasional berbahasa Indonesia yang memungkinkan tim 
 
 Setiap klaim angka dan prosedur dapat diaudit langsung oleh pengguna melalui **Collapsible SQL & Document Citation Evidence Drawer** pada tiap pesan asisten, ditambah **Data & Knowledge Explorer** untuk menelusuri skema tabel, contoh baris, dokumen terindeks, dan mengunggah file baru (`.csv`, `.xlsx`, `.pdf`, `.docx`, `.txt`, `.md`) secara *live*.
 
+Kedalaman jawaban menyesuaikan pertanyaan: hitungan sederhana dijawab ringkas, sedangkan pertanyaan tren, investigasi, dan lintas sumber tetap menyertakan bukti angka, sitasi dokumen, dan drill-down.
+
 ---
 
 ## 2. Arsitektur Sistem & Keputusan Desain
@@ -86,7 +88,7 @@ Alih-alih hanya mengandalkan `RAGAS` murni—yang memiliki *blind spot* pada ana
 | **Layer 3 — Live End-to-End (`deepseek-chat`)** | Live SQL Valid Rate | **100.0%** (`15/15`) | Nol kegagalan eksekusi SQL pada jawaban akhir |
 | | Live Tool Recall | **96.7%** | Kategori A–D `100%`; pada `E3` agen menggunakan konteks dokumen dari memori *thread* `E2` |
 | | Live Ground-Truth Fact Match | **100.0%** (`15/15`) | Seluruh angka & entitas kunci cocok di 15 soal |
-| | RAGAS-Inspired **Faithfulness** | **1.000** | Dinilai oleh *independent structured judge* (`deepseek-chat`) |
+| | RAGAS-Inspired **Faithfulness** | **0.997** | Dinilai oleh *independent structured judge* (`deepseek-chat`); satu soal C bernilai `0.95` karena total turunan rentang tanggal |
 | | RAGAS-Inspired **Answer Completeness** | **1.000** | Mencakup jawaban langsung, rincian bukti, dan sitasi sumber |
 
 ### Rincian Skor Live End-to-End per Kategori
@@ -95,7 +97,7 @@ Alih-alih hanya mengandalkan `RAGAS` murni—yang memiliki *blind spot* pada ana
 |---|---:|---:|---:|---:|---:|
 | **A — Data Exploration** | 3 | 100.0% | 100.0% | 1.000 | 1.000 |
 | **B — Trend & Comparison** | 3 | 100.0% | 100.0% | 1.000 | 1.000 |
-| **C — Problem Investigation** | 3 | 100.0% | 100.0% | 1.000 | 1.000 |
+| **C — Problem Investigation** | 3 | 100.0% | 100.0% | 0.983 | 1.000 |
 | **D — Document-based SOP** | 3 | 100.0% | 100.0% | 1.000 | 1.000 |
 | **E — Multi-Turn & Cross-Source** | 3 (berantai) | 83.3% | 100.0% | 1.000 | 1.000 |
 
@@ -176,15 +178,15 @@ Saat mempresentasikan sistem secara langsung di `http://localhost:3000`:
 
 1. **Inspeksi Sumber Data**: Klik tombol **Data & Dokumen** di kanan atas untuk meninjau skema tabel `transactions` (`15.200` baris, rentang tanggal, 5 baris contoh), daftar dokumen SOP/insiden di Qdrant, atau mengunggah file CSV/PDF tambahan secara *live*.
 2. **Kategori A (Data Exploration)**:
-   > *"Berapa total transaksi pada bulan November 2026, distribusi statusnya, dan kanal mana yang volumenya tertinggi?"*
+   > *"Bisa bantu tampilkan total transaksi bulan ini? Saya juga ingin tahu berapa banyak yang gagal."*
 3. **Kategori B (Trend & Visualisasi Grafik)**:
-   > *"Bandingkan tren volume transaksi dan tingkat keberhasilan (success rate) selama 3 bulan terakhir beserta grafiknya."*
+   > *"Tolong bandingkan tren transaksi dan tingkat keberhasilan tiga bulan terakhir, sekalian tampilkan grafiknya."*
 4. **Kategori C (Investigasi Masalah)**:
-   > *"Mengapa tingkat kegagalan transaksi pada bulan November 2026 meningkat dibanding Oktober 2026? Tunjukkan drill-down per kanal, provider, dan kode error."*
+   > *"Mengapa kegagalan bulan November naik dibanding Oktober? Tolong jelaskan per kanal, provider, dan kode error."*
 5. **Kategori D (Pertanyaan Dokumen & SOP)**:
-   > *"Bagaimana prosedur SOP penanganan transaksi gagal akibat GW_TIMEOUT_504 dan apa bedanya Auto-Reversal dengan Manual Refund?"*
+   > *"Kalau ada transaksi yang gagal karena GW_TIMEOUT_504, prosedurnya bagaimana? Apa bedanya Auto-Reversal dengan Manual Refund?"*
 6. **Kategori E (Pertanyaan Lanjutan Lintas Sumber pada Thread yang Sama)**:
-   > *"Berdasarkan temuan lonjakan tadi, sejak tanggal berapa insiden terjadi, rilis apa penyebabnya menurut laporan insiden, dan apakah tingkat kegagalannya sudah normal setelah tanggal 27 November?"*
+   > *"Lonjakan error Virtual Account mulai tanggal berapa, apa penyebabnya, dan dokumen mana yang menjelaskannya?"*
 7. Buka panel **Jejak Eksekusi SQL** dan **Sitasi Dokumen Operasional & SOP** di bawah jawaban untuk memperlihatkan kueri SQL read-only beserta kutipan bab/halaman dokumen sumber.
 
 ---

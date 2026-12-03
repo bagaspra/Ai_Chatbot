@@ -18,10 +18,11 @@ Quality scorecard across product domains and architectural layers for the **AI-P
 | Data & Document Seeding | `F02` | **A** | Passing (`test_seed_data.py` 3/3, `--verify` clean) | High | Stable | 15,200 rows + 3 multi-format docs complete | 2026-12-01 |
 | Structured SQL Analytics (`DuckDB`) | `F03` | **A** | Passing (`test_duckdb_repo.py` 15/15, `test_duckdb_analytics.py` 3/3) | High | Stable | Read-only guardrails, schema grounding & OLAP complete | 2026-12-01 |
 | Hybrid Document RAG (`Qdrant + FastEmbed`) | `F04` | **A** | Passing (`test_qdrant_repo.py` 4/4, `test_rag_recall.py` 5/5) | High | Stable | Local Dense+BM25 RRF hybrid search & heading-aware chunking complete | 2026-12-01 |
-| ReAct Investigation Agent (`LangGraph`) | `F05` | **A** | Passing (`test_agent_graph.py` 9/9, `test_agent_integration.py` 2/2 incl. live DeepSeek) | High | Stable | Single ReAct graph, 3 tools, bounded retries & SqliteSaver memory complete | 2026-12-01 |
+| ReAct Investigation Agent (`LangGraph`) | `F05` | **A** | Passing (`test_agent_graph.py` 10/10, `test_agent_integration.py` 2/2 incl. live DeepSeek) | High | Stable | Single ReAct graph, 3 tools, bounded retries & SqliteSaver memory complete | 2026-12-03 |
 | Streaming Chat & Sources API (`FastAPI`) | `F01`, `F06` | **A** | Passing (`test_health.py` 3/3, `test_api_sse.py` 2/2, `test_api_sources.py` 3/3, `e2e/test_chat_flow.py` 1/1) | High | Stable | Health, SSE chat stream, thread history & safe source upload complete | 2026-12-01 |
-| Interactive Analytics UI (`Next.js`) | `F01`, `F07`, `F08` | **A** | Passing (`tsc`, `eslint`, `7/7` tests, `next build`) | High | Stable | Streaming chat, Evidence Trace, Recharts & Data Explorer complete | 2026-12-02 |
-| 3-Layer Hybrid Evaluation & Docs | `F08` | **A** | Passing (`test_eval_suite.py` 3/3, `evaluate_system.py --mode full`) | High | Stable | 15-question Golden Dataset (`100%` Fact Match, `1.000` Faithfulness) & `README.md` complete | 2026-12-02 |
+| Interactive Analytics UI (`Next.js`) | `F01`, `F07`, `F08` | **A** | Passing (`tsc`, `eslint`, `10/10` tests, `next build`) | High | Stable | Streaming chat, Evidence Trace, Recharts & Data Explorer complete | 2026-12-03 |
+| Conversational Grounding & Answer Calibration | `F09` | **A** | Passing (prompt tests `10/10`, frontend `10/10`, live casual probes) | High | Stable | Relative dates, arithmetic/Markdown consistency, natural polite starters, adaptive verbosity | 2026-12-03 |
+| 3-Layer Hybrid Evaluation & Docs | `F08` | **A** | Passing (`test_eval_suite.py` 3/3, `evaluate_system.py --mode full`) | High | Stable | 15-question Golden Dataset (`100%` Fact Match, `0.997` Faithfulness) & `README.md` complete | 2026-12-03 |
 
 ---
 
@@ -37,6 +38,12 @@ Quality scorecard across product domains and architectural layers for the **AI-P
 ---
 
 ## Change History
+
+### 2026-12-03 (Session F09 — Conversational Polish)
+- **Changes:** Implemented `F09` (`Conversational Grounding, Tone & Answer Calibration`): explicit time context plus relative-date mapping in `backend/app/agent/prompts.py`, arithmetic/Markdown consistency rules, frontend `normalizeMarkdown` guard for collapsed bold spans (`frontend/src/lib/citation-parser.mjs`), natural-polite Category A–E starter prompts (`frontend/src/lib/workspace-meta.mjs`), and adaptive answer verbosity (short for simple counts, full evidence for investigations). Live probes: simple count `400` chars with no unsolicited recommendations; investigation `3.569` chars with citations; relative-date question correctly states data ends `30 November 2026`.
+- **Verification:** Backend `55/55` tests, frontend `10/10` tests, `ruff` clean, `evaluate_system.py --mode full` (`100%` Fact Match, `0.997` Faithfulness, `1.000` Completeness).
+- **Domains promoted:** `Conversational Grounding & Answer Calibration` added as Grade `A`.
+- **Next review trigger:** Pre-demo rehearsal.
 
 ### 2026-12-02 (Session F08 — Final Release)
 - **Changes:** Implemented `F08` (`Data Explorer Drawer, 3-Layer Hybrid Evaluation Suite & Demo Polish`): `DataExplorerDialog` (`frontend/src/components/sources/data-explorer-dialog.tsx`), 15-question Golden Dataset (`golden_dataset.json`), `evaluate_system.py` (`--mode deterministic` & `--mode full`), `test_eval_suite.py` (`3/3`), `docs/eval_results.json` (`100%` Fact Match, `0.9167` Hybrid MRR, `1.000` Faithfulness & Completeness), and comprehensive `README.md`. Evaluator Rubric grades: Correctness `A`, Arch Compliance `A`, Test Coverage `A`, Verification Evidence `A`, Clean State `A`.

@@ -111,10 +111,17 @@ def test_system_prompt_is_schema_and_docs_grounded(seeded_duck_repo, seeded_qdra
     prompt = build_system_prompt(
         seeded_duck_repo.format_schema_for_prompt(),
         format_docs_block(seeded_qdrant_repo.list_sources()),
+        current_date="2026-12-03",
     )
     assert "transactions" in prompt and "error_code" in prompt
     assert "SOP_Penanganan_Transaksi_Gagal.pdf" in prompt
     assert "Bahasa Indonesia" in prompt and "[Sumber:" in prompt
+    assert "Tanggal hari ini: 2026-12-03" in prompt
+    assert "bulan ini" in prompt and "JANGAN memberi label" in prompt
+    assert "Konsistensi aritmetika" in prompt and "X > Y" in prompt
+    assert "empat tanda bintang berurutan" in prompt
+    assert "Kalibrasi panjang jawaban" in prompt
+    assert "Pertanyaan hitung atau definisi sederhana" in prompt
 
 
 def test_sql_only_turn_cycles_agent_tools_agent(seeded_duck_repo, seeded_qdrant_repo) -> None:

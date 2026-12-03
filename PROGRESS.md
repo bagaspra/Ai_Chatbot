@@ -2,11 +2,11 @@
 
 ## Current State
 
-- **Last Updated:** 2026-12-02 04:32
-- **Last Commit:** `56ca54b` / `0b62ae9` (`F07` passing) -> committing `F08` final passing state | `init.sh` baseline: `passing`
-- **Current Objective:** Completed Feature `F08` (`Data Explorer Drawer, 3-Layer Hybrid Evaluation Suite & Demo Polish`) — **All 8/8 Features Complete (`VCR = 8/8 = 1.00`)**
-- **Active Feature:** None (`8` passing: `F01`–`F08`, `0` active — `VCR = 8/8 = 1.00`)
-- **Test Status:** Backend `pytest` (`53/53` passing incl. live DeepSeek, `ruff` 0 errors) | 3-Layer Eval (`100%` SQL Valid, `100%` Fact Match, `0.9167` Hybrid MRR, `1.000` Faithfulness & Completeness) | Frontend `tsc`, `eslint`, `node --test` (`7/7` passing), and `next build` passing
+- **Last Updated:** 2026-12-03
+- **Last Commit:** `1203572` (F09 changes uncommitted) | `init.sh` backend/arch baseline: `passing`; frontend verified via PowerShell
+- **Current Objective:** Completed Feature `F09` (`Conversational Grounding, Tone & Answer Calibration`) — **All 9/9 Features Complete (`VCR = 9/9 = 1.00`)**
+- **Active Feature:** None (`9` passing: `F01`–`F09`, `0` active — `VCR = 9/9 = 1.00`)
+- **Test Status:** Backend `pytest` (`55/55` passing incl. live DeepSeek, `ruff` 0 errors) | 3-Layer Eval (`100%` SQL Valid, `100%` Fact Match, `0.9167` Hybrid MRR, `0.997` Faithfulness, `1.000` Completeness) | Frontend `tsc`, `eslint`, `node --test` (`10/10` passing), and `next build` passing
 
 ## What's Done
 
@@ -23,10 +23,16 @@
   - Created the 15-question Bahasa Indonesia Golden Dataset (`backend/tests/eval/golden_dataset.json`, 3 per Category A–E) and `backend/scripts/evaluate_system.py` (`--mode deterministic` & `--mode full`) plus unit tests (`backend/tests/test_eval_suite.py`).
   - Enhanced H1 document-title inheritance in `parse_text_chunks` (`qdrant_repo.py`) and full-evidence context in the LLM Judge, achieving **100% Live Fact Match (`15/15`)**, **0.9167 Hybrid MRR (+0.0278 over Dense)**, **1.000 Faithfulness**, and **1.000 Completeness** (`docs/eval_results.json`).
   - Authored comprehensive interview-ready `README.md` with architecture diagram, ADR rationale, quantitative evaluation scorecard, Quick Start, and live demo script.
+- [x] **Feature `F09` (`passing`)**: Conversational grounding, tone, and answer calibration.
+  - Added explicit time context and relative-date mapping in `backend/app/agent/prompts.py`; live probe now says data ends 30 November 2026 instead of mislabeling November as "bulan ini".
+  - Added arithmetic-consistency and Markdown rules; added frontend `normalizeMarkdown` guard for collapsed `****` spans.
+  - Rewrote Category A–E starter prompts in natural, polite Indonesian (no slang) with unit-test enforcement.
+  - Added adaptive verbosity: simple count answers dropped to ~400 chars with no unsolicited recommendations; investigations remain ~3.569 chars with citations.
+  - Fixed `scripts/verify-feature.sh` stdin consumption so multi-layer gates actually run every layer.
 
 ## In Progress
 
-- [ ] None (`WIP=0`; all features `F01`–`F08` verified `passing`).
+- [ ] None (`WIP=0`; all features `F01`–`F09` verified `passing`).
 
 ## Next Steps
 
@@ -41,9 +47,12 @@
 
 - `frontend/src/components/sources/data-explorer-dialog.tsx`
 - `frontend/src/components/chat/chat-workspace.tsx`, `frontend/src/app/globals.css`
-- `frontend/src/lib/{api-types.ts,api-client.ts}`, `frontend/ARCHITECTURE.md`
+- `frontend/src/lib/{api-types.ts,api-client.ts,workspace-meta.mjs,citation-parser.mjs}`, `frontend/ARCHITECTURE.md`
+- `backend/app/agent/prompts.py`, `backend/tests/test_agent_graph.py`
 - `backend/app/data/qdrant_repo.py`
 - `backend/tests/eval/golden_dataset.json`, `backend/scripts/evaluate_system.py`, `backend/tests/test_eval_suite.py`
+- `frontend/tests/{config.test.mjs,citation-parser.test.mjs}`
+- `scripts/verify-feature.sh`
 - `docs/eval_results.json`, `README.md`, `feature_list.json`, `PROGRESS.md`, `session-handoff.md`, `docs/quality-document.md`
 
 ## Next Session

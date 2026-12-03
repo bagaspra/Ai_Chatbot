@@ -239,6 +239,36 @@
         }
       ],
       "evidence": "All 3 layers + check-arch passed at 2026-12-01T21:31:04Z (commit: 56ca54b) via scripts/verify-feature.sh F08"
+    },
+    {
+      "id": "F09",
+      "name": "Conversational Grounding, Tone & Answer Calibration",
+      "description": "Harden the agent's conversational behavior for the live technical interview: (1) map relative time expressions such as 'bulan ini' to the actual available data range instead of mislabeling the latest month, (2) enforce arithmetic and Markdown consistency so contribution claims never contradict totals and bold markers never double up, (3) rewrite starter prompts in natural, polite Bahasa Indonesia that is neither stiff nor slangy, and (4) calibrate answer length so simple factual questions stay concise while investigation questions retain full evidence depth.",
+      "behavior": "Natural-language questions receive grounded, correctly dated, cleanly formatted answers whose depth matches the question: short for simple counts, analytical with citations and drill-down for investigations.",
+      "dependencies": [
+        "F07"
+      ],
+      "status": "done",
+      "state": "passing",
+      "verification": "bash scripts/verify-feature.sh F09",
+      "layers": [
+        {
+          "label": "Layer 1: Backend Static Checks",
+          "cmd": "python -m ruff check backend && python -m compileall -q backend",
+          "repair": "Fix Python lint or syntax errors in prompt, agent, or test changes."
+        },
+        {
+          "label": "Layer 2: Prompt & SSE Unit Tests",
+          "cmd": "python -m pytest backend/tests/test_agent_graph.py backend/tests/test_api_sse.py",
+          "repair": "Restore prompt grounding assertions and SSE contract tests after conversational-policy changes."
+        },
+        {
+          "label": "Layer 3: Frontend Static, Test & Build",
+          "cmd": "cmd.exe /c \"cd frontend && npm run check && npm run lint && npm test && npm run build\"",
+          "repair": "Fix TypeScript, lint, starter-prompt test, or Next.js build regressions."
+        }
+      ],
+      "evidence": "All 3 layers + check-arch passed at 2026-12-03T05:53:57Z (commit: 1203572) via scripts/verify-feature.sh F09"
     }
   ]
 }

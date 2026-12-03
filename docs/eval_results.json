@@ -1,7 +1,7 @@
 {
   "benchmark_name": "Neural Operational Analytics 3-Layer Golden Benchmark",
   "version": "1.0.0",
-  "evaluated_at": "2026-12-01T21:29:51Z",
+  "evaluated_at": "2026-12-03T05:50:59Z",
   "requested_mode": "full",
   "effective_mode": "full",
   "deterministic": {
@@ -110,10 +110,10 @@
   },
   "live_end_to_end": {
     "question_count": 15,
-    "live_tool_recall": 1.0,
+    "live_tool_recall": 0.9667,
     "live_sql_valid_rate": 1.0,
     "live_fact_match_rate": 1.0,
-    "avg_faithfulness": 1.0,
+    "avg_faithfulness": 0.9967,
     "avg_completeness": 1.0,
     "by_category": {
       "A": {
@@ -131,7 +131,7 @@
       "C": {
         "tool_recall": 1.0,
         "fact_match_rate": 1.0,
-        "faithfulness": 1.0,
+        "faithfulness": 0.9833,
         "completeness": 1.0
       },
       "D": {
@@ -141,7 +141,7 @@
         "completeness": 1.0
       },
       "E": {
-        "tool_recall": 1.0,
+        "tool_recall": 0.8333,
         "fact_match_rate": 1.0,
         "faithfulness": 1.0,
         "completeness": 1.0
@@ -163,14 +163,15 @@
         "missing_facts": [],
         "faithfulness": 1.0,
         "completeness": 1.0,
-        "judge_rationale": "Semua angka (4.100 transaksi, Rp 3.891.829.000, rata-rata Rp 949.226) konsisten dengan bukti SQL dan pertanyaan dijawab lengkap dalam Bahasa Indonesia.",
-        "latency_ms": 2846,
-        "answer_preview": "Pada November 2026 terdapat **4.100 transaksi** dengan total nilai nominal **Rp 3.891.829.000**.\n\n**Bukti angka (tx_date 2026-11-01 s.d. 2026-11-30):**\n- Jumlah transaksi: 4.100\n- Total nominal: Rp 3.891.829.000 (≈ Rp 3,89 miliar)\n- Rata-rata nilai per transak…"
+        "judge_rationale": "Jawaban menyebutkan 4.100 transaksi dan Rp3.891.829.000, keduanya persis sesuai hasil query, serta menjawab kedua bagian pertanyaan secara jelas dalam Bahasa Indonesia.",
+        "latency_ms": 2034,
+        "answer_preview": "Pada November 2026 (data tersedia sampai 30 November 2026) terdapat **4.100 transaksi** dengan total nilai nominal **Rp3.891.829.000**."
       },
       {
         "id": "A2",
         "category": "A",
         "called_tools": [
+          "generate_chart",
           "query_operational_data"
         ],
         "expected_tools": [
@@ -182,9 +183,9 @@
         "missing_facts": [],
         "faithfulness": 1.0,
         "completeness": 1.0,
-        "judge_rationale": "Seluruh angka (14.183, 706, 172, 139, 15.200, persentase) dan klaim sesuai bukti SQL, dan semua status yang diminta dijawab lengkap dalam Bahasa Indonesia dengan tabel distribusi.",
-        "latency_ms": 3981,
-        "answer_preview": "**Distribusi status transaksi (Agustus–November 2026): mayoritas transaksi berhasil (93,31%), dengan kegagalan 4,64%.**\n\n| Status | Jumlah Transaksi | Persentase |\n|---|---|---|\n| SUCCESS | 14.183 | 93,31% |\n| FAILED | 706 | 4,64% |\n| PENDING | 172 | 1,13% |\n|…"
+        "judge_rationale": "Semua angka dan persentase sesuai bukti SQL, dan seluruh status yang diminta dijawab lengkap dalam Bahasa Indonesia.",
+        "latency_ms": 3719,
+        "answer_preview": "Data terbaru yang tersedia sampai 30 November 2026, jadi saya pakai seluruh periode Agustus sampai November 2026 (total 15.200 transaksi).\n\n- SUCCESS: 14.183 transaksi (93,31%)\n- FAILED: 706 transaksi (4,64%)\n- PENDING: 172 transaksi (1,13%)\n- REFUNDED: 139 tr…"
       },
       {
         "id": "A3",
@@ -201,9 +202,9 @@
         "missing_facts": [],
         "faithfulness": 1.0,
         "completeness": 1.0,
-        "judge_rationale": "Semua angka (QRIS 5.713, VA 4.299, E-Wallet 3.403, CC 1.785, total 15.200, persentase 37,6%, selisih ~33%) konsisten dengan bukti SQL, dan pertanyaan dijawab lengkap dalam Bahasa Indonesia.",
-        "latency_ms": 2843,
-        "answer_preview": "**QRIS adalah kanal dengan volume transaksi tertinggi, yaitu 5.713 transaksi** (periode 1 Agu–30 Nov 2026).\n\nRincian volume per kanal:\n- QRIS: 5.713 transaksi (37,6% dari total 15.200)\n- Virtual Account: 4.299 transaksi\n- E-Wallet: 3.403 transaksi\n- Credit Car…"
+        "judge_rationale": "Semua angka kanal dan total transaksi (QRIS 5.713, VA 4.299, E-Wallet 3.403, CC 1.785) cocok persis dengan hasil SQL, dan pertanyaan dijawab lengkap dalam Bahasa Indonesia.",
+        "latency_ms": 2113,
+        "answer_preview": "QRIS adalah kanal dengan volume transaksi tertinggi, yaitu 5.713 transaksi (periode data 1 Agu–30 Nov 2026).\n\n- QRIS: 5.713 transaksi\n- Virtual Account: 4.299 transaksi\n- E-Wallet: 3.403 transaksi\n- Credit Card: 1.785 transaksi"
       },
       {
         "id": "B1",
@@ -220,9 +221,9 @@
         "missing_facts": [],
         "faithfulness": 1.0,
         "completeness": 1.0,
-        "judge_rationale": "Semua angka (3.900, 149, 3,82%, 4.100, 309, 7,54%) dan turunannya (+200, +5,13%, +107,4%, +3,72 pp, 1,97x) konsisten dengan bukti SQL, dan kedua bagian pertanyaan (total transaksi & failure rate) dijawab lengkap dalam Bahasa Indonesia.",
-        "latency_ms": 3969,
-        "answer_preview": "**November 2026 mencatat volume transaksi lebih tinggi (+200 transaksi) namun failure rate hampir dua kali lipat dibanding Oktober 2026.**\n\n**Bukti angka:**\n\n| Bulan | Total Transaksi | Transaksi Gagal | Failure Rate |\n|---|---|---|---|\n| Oktober 2026 | 3.900 …"
+        "judge_rationale": "Seluruh angka total transaksi, kegagalan, failure rate, dan success rate untuk Oktober dan November 2026 sesuai persis dengan bukti SQL, dan pertanyaan perbandingan dijawab lengkap dalam Bahasa Indonesia.",
+        "latency_ms": 3296,
+        "answer_preview": "Data terbaru yang tersedia sampai 30 November 2026, jadi saya pakai Oktober dan November 2026 sebagai periode pembanding.\n\n**Jawaban langsung:** Volume transaksi naik tipis, tetapi tingkat kegagalan hampir dua kali lipat pada November 2026.\n\n| Bulan | Total tr…"
       },
       {
         "id": "B2",
@@ -240,15 +241,14 @@
         "missing_facts": [],
         "faithfulness": 1.0,
         "completeness": 1.0,
-        "judge_rationale": "Seluruh angka success rate, failure rate, volume, dan perubahan poin persentase sesuai bukti SQL, dan tren tiga bulan dijawab lengkap dalam Bahasa Indonesia beserta tabel dan catatan sumber data.",
-        "latency_ms": 6215,
-        "answer_preview": "## Jawaban Langsung\nSuccess rate stabil di kisaran 94% pada September–Oktober 2026, namun **turun signifikan pada November 2026 menjadi 90,37%** (failure rate naik hampir dua kali lipat).\n\n## Bukti Angka\n| Bulan | Total Transaksi | Sukses | Success Rate | Fail…"
+        "judge_rationale": "Seluruh angka (total, sukses, success rate, selisih poin dan volume) sesuai bukti SQL, dan tren tiga bulan dijawab lengkap dalam Bahasa Indonesia dengan tabel serta insight.",
+        "latency_ms": 4331,
+        "answer_preview": "Data terbaru yang tersedia sampai 30 November 2026, jadi saya pakai September, Oktober, dan November 2026 sebagai periode pembanding.\n\nSuccess rate naik tipis di Oktober lalu turun cukup tajam di November.\n\n| Bulan | Total Transaksi | Sukses | Success Rate |\n|…"
       },
       {
         "id": "B3",
         "category": "B",
         "called_tools": [
-          "generate_chart",
           "query_operational_data"
         ],
         "expected_tools": [
@@ -260,9 +260,9 @@
         "missing_facts": [],
         "faithfulness": 1.0,
         "completeness": 1.0,
-        "judge_rationale": "Seluruh angka kategori, delta, dan persentase cocok dengan hasil query, dan kedua bagian pertanyaan (kenaikan tertinggi dan penurunan) dijawab jelas dalam Bahasa Indonesia beserta tabel bukti.",
-        "latency_ms": 5835,
-        "answer_preview": "**Kenaikan tertinggi: Top-Up & Digital (+184 transaksi, +20,26%). Penurunan satu-satunya: Travel & Ticketing (−64 transaksi, −11,72%).**\n\nBukti angka (Okt → Nov 2026):\n\n| Kategori | Okt | Nov | Δ | Δ% |\n|---|---|---|---|---|\n| Top-Up & Digital | 908 | 1.092 | …"
+        "judge_rationale": "Semua angka dan kategori (Top-Up & Digital +184, Travel & Ticketing -64, total 3.900→4.100) sesuai bukti SQL, dan kedua bagian pertanyaan dijawab dalam Bahasa Indonesia.",
+        "latency_ms": 2597,
+        "answer_preview": "Data terbaru yang tersedia sampai 30 November 2026, jadi saya pakai Oktober 2026 dan November 2026 sebagai periode pembanding.\n\nKenaikan tertinggi: **Top-Up & Digital** (+184 transaksi). Penurunan: **Travel & Ticketing** (-64 transaksi).\n\n| Kategori | Okt 2026…"
       },
       {
         "id": "C1",
@@ -280,9 +280,9 @@
         "missing_facts": [],
         "faithfulness": 1.0,
         "completeness": 1.0,
-        "judge_rationale": "Seluruh angka failure rate, delta, provider, error code, tanggal puncak, dan klaim akar masalah didukung bukti SQL/dokumen, serta pertanyaan dijawab lengkap dalam Bahasa Indonesia dengan rujukan sumber.",
-        "latency_ms": 11879,
-        "answer_preview": "## Jawaban Langsung\nKanal **Virtual Account** mengalami lonjakan failure rate paling ekstrem pada November 2026, yaitu **17,01%** — naik **+14,00 poin persentase** dari 3,01% di Oktober 2026. Lonjakan ini hampir seluruhnya berasal dari provider **BANK_BCA_VA**…"
+        "judge_rationale": "Seluruh angka, tren, penyebab, dan rujukan dokumen dalam jawaban konsisten dengan bukti SQL dan kutipan dokumen, serta pertanyaan tentang kanal dengan lonjakan failure rate paling ekstrem dan persentasenya dijawab lengkap dalam Bahasa Indonesia.",
+        "latency_ms": 9620,
+        "answer_preview": "**Virtual Account** adalah kanal dengan lonjakan failure rate paling ekstrem pada November 2026, mencapai **17,01%** (201 dari 1.182 transaksi gagal), naik tajam dari 3,01% di Oktober 2026.\n\n**Bukti angka**\n- Failure rate November 2026 per kanal: Virtual Accou…"
       },
       {
         "id": "C2",
@@ -300,9 +300,9 @@
         "missing_facts": [],
         "faithfulness": 1.0,
         "completeness": 1.0,
-        "judge_rationale": "Seluruh angka, provider, kode error, dan klaim prosedur dalam jawaban konsisten dengan bukti SQL dan kutipan dokumen, serta pertanyaan dijawab lengkap dalam Bahasa Indonesia dengan rujukan sumber.",
-        "latency_ms": 9005,
-        "answer_preview": "## Jawaban Langsung\n\nPada kanal **Virtual Account bulan November 2026**, penyumbang transaksi FAILED terbesar adalah **provider BANK_BCA_VA** dan **kode error GW_TIMEOUT_504** — keduanya terpusat pada kombinasi yang sama (BANK_BCA_VA + GW_TIMEOUT_504 = 138 tra…"
+        "judge_rationale": "Seluruh angka (138, 24, 16, 5, 3, 1.182, 201, 17,01%, ~69%), nama provider/error, dan klaim prosedur didukung bukti SQL dan kutipan dokumen tanpa halusinasi, serta pertanyaan dijawab lengkap dengan rujukan sumber.",
+        "latency_ms": 6682,
+        "answer_preview": "Data terbaru yang tersedia sampai 30 November 2026, jadi saya pakai November 2026 sebagai periode terakhir.\n\nPenyumbang terbesar transaksi FAILED di kanal Virtual Account November 2026 adalah **BANK_BCA_VA dengan kode error GW_TIMEOUT_504 (138 kegagalan)**, ja…"
       },
       {
         "id": "C3",
@@ -319,11 +319,11 @@
         "sql_valid": true,
         "fact_match": true,
         "missing_facts": [],
-        "faithfulness": 1.0,
+        "faithfulness": 0.95,
         "completeness": 1.0,
-        "judge_rationale": "Seluruh angka, tanggal, nama entitas, dan klaim prosedur dalam jawaban didukung oleh bukti SQL dan kutipan dokumen, serta semua bagian pertanyaan dijawab dengan rujukan sumber.",
-        "latency_ms": 10443,
-        "answer_preview": "## Jawaban Langsung\nLonjakan transaksi FAILED pada provider **BANK_BCA_VA** dimulai **12 November 2026** dan kembali normal pada **27 November 2026**.\n\n## Bukti Angka (data transaksi)\n- **Baseline 1–11 Nov:** failure rate 0–11,76% (mayoritas 0–7%), jumlah FAIL…"
+        "judge_rationale": "Semua angka tren, tanggal, error code, dan klaim penyebab didukung bukti SQL/dokumen; hanya total 174 (12–26 Nov) yang merupakan penjumlahan turunan dan sedikit menyimpang dari rentang yang dinyatakan dokumen (12–26 Nov) namun konsisten dengan data harian.",
+        "latency_ms": 9574,
+        "answer_preview": "Lonjakan transaksi FAILED pada BANK_BCA_VA mulai terjadi **12 November 2026** dan kembali normal pada **27 November 2026** (data 29 November sudah 1 kegagalan, sama seperti baseline awal bulan).\n\n**Bukti angka (November 2026):**\n- Baseline 1–11 November: 1 keg…"
       },
       {
         "id": "D1",
@@ -340,9 +340,9 @@
         "missing_facts": [],
         "faithfulness": 1.0,
         "completeness": 1.0,
-        "judge_rationale": "Seluruh angka (8%, 5.000 ms, 15 menit, 1x24 jam, 8.000 ms, 9.000 ms), langkah prosedur, dan rujukan sumber didukung penuh oleh bukti alat tanpa halusinasi, dan kedua bagian pertanyaan dijawab lengkap dalam Bahasa Indonesia dengan sitasi.",
-        "latency_ms": 6789,
-        "answer_preview": "## Langkah Penanganan GW_TIMEOUT_504 (SOP-OPS-014 Bagian 3.2)\n\n**Jawaban langsung:** Penanganan GW_TIMEOUT_504 dilakukan dalam 3 langkah berurutan (verifikasi T+0 → Auto-Reversal → eskalasi P1), dan tiket insiden **P1 wajib dibuka bila failure rate kanal > 8% …"
+        "judge_rationale": "Seluruh langkah, ambang batas (8%, 5.000 ms, 15 menit, SLA 1x24 jam), dan rujukan sumber sesuai bukti alat tanpa halusinasi, serta menjawab kedua bagian pertanyaan secara lengkap dalam Bahasa Indonesia.",
+        "latency_ms": 4142,
+        "answer_preview": "**Langkah penanganan GW_TIMEOUT_504 (SOP-OPS-014 Bagian 3.2):**\n\n1. Tim Operasional memverifikasi status settlement dan suspect debit melalui laporan rekonsiliasi T+0.\n2. Jika dana nasabah terdebit namun status merchant FAILED, jalankan mekanisme Auto-Reversal…"
       },
       {
         "id": "D2",
@@ -359,9 +359,9 @@
         "missing_facts": [],
         "faithfulness": 1.0,
         "completeness": 1.0,
-        "judge_rationale": "Seluruh angka, pemicu, mekanisme, dan SLA (1x24 jam kalender vs 3x24 jam hari kerja) serta rujukan sumber didukung penuh oleh kutipan SOP dan laporan insiden tanpa halusinasi.",
-        "latency_ms": 5112,
-        "answer_preview": "**Perbedaan utama:** Auto-Reversal bersifat otomatis untuk transaksi FAILED akibat `GW_TIMEOUT_504` yang terdeteksi *suspect debit* pada rekonsiliasi T+0 dengan SLA **1x24 jam kalender**, sedangkan Manual Refund bersifat manual (butuh persetujuan Supervisor Op…"
+        "judge_rationale": "Seluruh klaim pemicu, mekanisme, dan target SLA Auto-Reversal vs Manual Refund didukung kutipan SOP-OPS-014 bagian 4 dan 3.2, serta pertanyaan dijawab lengkap dalam Bahasa Indonesia dengan rujukan sumber.",
+        "latency_ms": 3769,
+        "answer_preview": "Perbedaan utamanya ada pada pemicu, tingkat otomatisasi, dan target SLA: Auto-Reversal berjalan otomatis dengan SLA 1x24 jam kalender, sedangkan Manual Refund butuh persetujuan dan bukti dengan SLA maksimal 3x24 jam hari kerja.\n\n**Auto-Reversal**\n- Pemicu: tra…"
       },
       {
         "id": "D3",
@@ -378,9 +378,9 @@
         "missing_facts": [],
         "faithfulness": 1.0,
         "completeness": 1.0,
-        "judge_rationale": "Seluruh angka SLA (QRIS ≥96,0%, VA ≥95,0%), penyebab ISSUER_DOWN_502, klasifikasi SOP, dan langkah penanganan didukung penuh oleh bukti dokumen, serta semua bagian pertanyaan dijawab dengan rujukan sumber.",
-        "latency_ms": 4711,
-        "answer_preview": "**Jawaban langsung:** Menurut dokumen referensi teknis DOC-TECH-008, target SLA tingkat keberhasilan adalah **≥ 96,0% untuk QRIS** dan **≥ 95,0% untuk Virtual Account**; kode error **ISSUER_DOWN_502** disebabkan oleh downtime atau pemeliharaan tidak terjadwal …"
+        "judge_rationale": "Semua angka SLA (QRIS ≥96%, VA ≥95%, latensi, ambang P1 8%) dan penyebab ISSUER_DOWN_502 didukung bukti dokumen, serta kedua bagian pertanyaan dijawab lengkap dengan rujukan sumber.",
+        "latency_ms": 3858,
+        "answer_preview": "Dokumen yang Anda sebut sebagai DOC-TECH-008 adalah **Kamus Kode Error dan SLA Kanal Pembayaran**. Berikut isinya:\n\n**Target SLA tingkat keberhasilan**\n- QRIS: Success Rate ≥ 96,0%, latensi rata-rata < 1.000 ms.\n- Virtual Account (BANK_BCA_VA, BANK_MANDIRI_VA,…"
       },
       {
         "id": "E1",
@@ -399,9 +399,9 @@
         "missing_facts": [],
         "faithfulness": 1.0,
         "completeness": 1.0,
-        "judge_rationale": "Seluruh angka (1.182, 201, 17,01%, ambang 8%, 5.000 ms, 15 menit, 1x24 jam) dan klaim prosedur didukung bukti alat, serta kedua bagian pertanyaan (perhitungan failure rate dan perbandingan dengan ambang P1 SOP-OPS-014) dijawab lengkap dengan rujukan sumber.",
-        "latency_ms": 5166,
-        "answer_preview": "## Failure Rate Virtual Account — November 2026\n\n**Ya, angka tersebut melampaui ambang batas eskalasi P1.** Failure rate kanal Virtual Account pada November 2026 tercatat **17,01%**, jauh di atas ambang batas **8%** yang mewajibkan pembukaan tiket insiden Prio…"
+        "judge_rationale": "Semua angka (1.182, 201, 17,01%, 8%, 95%, 82,99%) dan klaim prosedur (P1 15 menit, Auto-Reversal 1x24 jam) didukung bukti alat, dan seluruh bagian pertanyaan dijawab dengan rujukan sumber.",
+        "latency_ms": 6600,
+        "answer_preview": "Failure rate kanal Virtual Account pada November 2026 adalah **17,01%**, jauh melampaui ambang batas eskalasi P1 sebesar 8%.\n\n**Bukti angka (November 2026, channel = Virtual Account)**\n- Total transaksi: 1.182\n- Transaksi gagal: 201\n- Failure rate: 17,01%\n\n**P…"
       },
       {
         "id": "E2",
@@ -419,30 +419,29 @@
         "missing_facts": [],
         "faithfulness": 1.0,
         "completeness": 1.0,
-        "judge_rationale": "Seluruh kode insiden, versi rilis, parameter konfigurasi, angka kegagalan, dan klaim prosedur didukung bukti alat; semua bagian pertanyaan dijawab lengkap dengan rujukan sumber.",
-        "latency_ms": 6754,
-        "answer_preview": "## Akar Masalah Teknis Lonjakan VA — INC-2026-1112\n\n**Akar masalahnya adalah bug kebocoran koneksi pada parameter `max_pool_connections` adapter BANK_BCA_VA di rilis GW-REL-2026.11.12**, yang menurunkan kapasitas pool dari 200 menjadi 25 koneksi sehingga memic…"
+        "judge_rationale": "Seluruh angka, kode insiden, versi rilis, parameter konfigurasi, dan klaim prosedur didukung bukti alat, serta semua bagian pertanyaan dijawab lengkap dengan rujukan sumber.",
+        "latency_ms": 6656,
+        "answer_preview": "Akar masalah teknisnya adalah bug kebocoran koneksi pada parameter `max_pool_connections` adapter BANK_BCA_VA di rilis **GW-REL-2026.11.12**, yang memicu antrean permintaan dan timeout massal. Kode insiden: **INC-2026-1112**.\n\n**Rincian teknis dari laporan ins…"
       },
       {
         "id": "E3",
         "category": "E",
         "called_tools": [
-          "query_operational_data",
-          "search_operational_docs"
+          "query_operational_data"
         ],
         "expected_tools": [
           "query_operational_data",
           "search_operational_docs"
         ],
-        "tool_recall": 1.0,
+        "tool_recall": 0.5,
         "sql_valid": true,
         "fact_match": true,
         "missing_facts": [],
         "faithfulness": 1.0,
         "completeness": 1.0,
-        "judge_rationale": "Seluruh angka (tanggal hotfix 27 Nov 2026 00:10 WIB, failure rate 2,47%, total 162, gagal 4, 17,01%) dan klaim didukung bukti alat, serta kedua bagian pertanyaan dijawab lengkap dengan rujukan sumber.",
-        "latency_ms": 4406,
-        "answer_preview": "## Tanggal Hotfix & Failure Rate Pasca-Hotfix\n\n**Hotfix GW-HF-2026.11.27 diterapkan pada 27 November 2026 pukul 00:10 WIB**, dan failure rate kanal Virtual Account pada periode 27–30 November 2026 tercatat **2,47%** — sudah kembali normal di bawah 4%.\n\n### Buk…"
+        "judge_rationale": "Tanggal hotfix (27 Nov 2026 00:10 WIB) dan failure rate 2,47% (4/162) seluruhnya didukung bukti dokumen dan query, dengan rujukan sumber disertakan.",
+        "latency_ms": 3611,
+        "answer_preview": "Hotfix GW-HF-2026.11.27 diterapkan pada **27 November 2026 pukul 00:10 WIB** [Sumber: Laporan_Insiden_Operasional_Gateway.txt, Laporan Insiden Operasional Gateway (INC-2026-1112) — 2. Kronologi dan Waktu Kejadian, Bagian 2]. Setelah hotfix, failure rate Virtua…"
       }
     ]
   }

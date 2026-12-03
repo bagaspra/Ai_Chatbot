@@ -1,6 +1,17 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { extractInlineCitations } from "../src/lib/citation-parser.mjs";
+import {
+  extractInlineCitations,
+  normalizeMarkdown,
+} from "../src/lib/citation-parser.mjs";
+
+test("normalizeMarkdown separates collapsed bold spans without touching italic bold", () => {
+  assert.equal(
+    normalizeMarkdown("**Sumber kenaikannya****Detail per kanal**"),
+    "**Sumber kenaikannya**\n\n**Detail per kanal**",
+  );
+  assert.equal(normalizeMarkdown("***tebal miring***"), "***tebal miring***");
+});
 
 test("extractInlineCitations replaces inline [Sumber: ...] tags with deduplicated numbered links", () => {
   const input =

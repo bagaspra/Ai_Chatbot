@@ -31,7 +31,7 @@ run_layer() {
   echo "------------------------------------------------------------"
   echo "Running $label"
   echo "Command: $cmd"
-  if bash -c "$cmd"; then
+  if bash -c "$cmd" </dev/null; then
     echo "[PASS] $label"
   else
     echo ""

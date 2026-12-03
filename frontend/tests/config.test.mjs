@@ -15,3 +15,14 @@ test("QUESTION_CATEGORIES covers all five operational categories A through E", (
     ["A", "B", "C", "D", "E"],
   );
 });
+
+test("starter prompts use natural, polite Indonesian without slang", () => {
+  const corpus = QUESTION_CATEGORIES.map((item) => item.sample).join(" ").toLowerCase();
+  for (const marker of ["bisa bantu", "tolong", "saya", "bagaimana", "apa bedanya"]) {
+    assert.ok(corpus.includes(marker), `missing natural/polite marker: ${marker}`);
+  }
+  for (const slang of ["sih", "nggak", "dong", "kok", "gimana", "jelasin", "bandingin"]) {
+    assert.ok(!new RegExp(`\\b${slang}\\b`).test(corpus), `slang found: ${slang}`);
+  }
+  assert.ok(QUESTION_CATEGORIES.every((item) => item.sample.length > 40));
+});

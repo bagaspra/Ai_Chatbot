@@ -10,26 +10,26 @@ export const QUESTION_CATEGORIES = [
   {
     code: "A",
     title: "Data Exploration",
-    sample: "Berapa total transaksi pada bulan November 2026, distribusi statusnya, dan kanal mana yang volumenya tertinggi?",
+    sample: "Bisa bantu tampilkan total transaksi bulan ini? Saya juga ingin tahu berapa banyak yang gagal.",
   },
   {
     code: "B",
     title: "Trend & Comparison",
-    sample: "Bandingkan tren volume transaksi dan tingkat keberhasilan (success rate) selama 3 bulan terakhir beserta grafiknya.",
+    sample: "Tolong bandingkan tren transaksi dan tingkat keberhasilan tiga bulan terakhir, sekalian tampilkan grafiknya.",
   },
   {
     code: "C",
     title: "Problem Investigation",
-    sample: "Mengapa tingkat kegagalan transaksi pada bulan November 2026 meningkat dibanding Oktober 2026? Tunjukkan drill-down datanya.",
+    sample: "Mengapa kegagalan bulan November naik dibanding Oktober? Tolong jelaskan per kanal, provider, dan kode error.",
   },
   {
     code: "D",
     title: "Document-based SOP",
-    sample: "Bagaimana prosedur SOP penanganan transaksi gagal akibat GW_TIMEOUT_504 dan apa bedanya Auto-Reversal dengan Manual Refund?",
+    sample: "Kalau ada transaksi yang gagal karena GW_TIMEOUT_504, prosedurnya bagaimana? Apa bedanya Auto-Reversal dengan Manual Refund?",
   },
   {
     code: "E",
     title: "Follow-up & Synthesis",
-    sample: "Sejak tanggal berapa lonjakan error pada Virtual Account terjadi, provider mana penyebabnya, dan dokumen apa yang menjelaskannya?",
+    sample: "Lonjakan error Virtual Account mulai tanggal berapa, apa penyebabnya, dan dokumen mana yang menjelaskannya?",
   },
 ];
