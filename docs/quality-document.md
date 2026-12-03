@@ -39,7 +39,12 @@ Quality scorecard across product domains and architectural layers for the **AI-P
 
 ## Change History
 
-### 2026-12-03 (Session F10 — Homepage Copy & Navbar Cleanup)
+### 2026-12-03 (F10 follow-up - README and Architecture Diagram)
+- **Changes:** Rewrote `README.md` around the essentials (what the app does, architecture, installation, testing, example questions), removed the engineering trade-off essay and category labels, documented DeepSeek and OpenRouter setup including `OPENROUTER_MODELS`, and replaced the Mermaid diagram with a hand-drawn `docs/architecture.svg` that renders cleanly on GitHub. `docs/architecture.md` now reuses the same image.
+- **Verification:** Markdown link and SVG XML checks passed; no em dash characters remain in `README.md`; frontend and backend suites unchanged.
+- **Next review trigger:** Pre-demo rehearsal.
+
+### 2026-12-03 (Session F10 - Homepage Copy & Navbar Cleanup)
 - **Changes:** Implemented `F10` (`Homepage Copy Simplification & Navbar Cleanup`): rewrote the hero description in `frontend/src/components/chat/starter-prompts.tsx` using plain business Bahasa Indonesia, and removed the `DuckDB Read-Only`, `Hybrid Dense + BM25`, and model-status pills from `frontend/src/components/chat/chat-workspace.tsx` along with their now-unused imports.
 - **Verification:** `bash scripts/verify-feature.sh F10` passed all three layers (`tsc` + `eslint`, frontend `10/10` tests, `next build`) plus the architecture gate.
 - **Domains promoted:** `Interactive Analytics UI (Next.js)` copy updated for non-technical users; no grade change (remains `A`).

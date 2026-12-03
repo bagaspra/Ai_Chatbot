@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 900" width="1120" height="900" role="img" aria-labelledby="arch-title arch-desc">
+  <title id="arch-title">Arsitektur Neural Operational Analytics Chatbot</title>
+  <desc id="arch-desc">Empat lapisan: frontend Next.js, API FastAPI, agen LangGraph, dan penyimpanan lokal DuckDB serta Qdrant.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#94a3b8"/>
+    </marker>
+  </defs>
+
+  <rect width="1120" height="900" fill="#ffffff"/>
+
+  <!-- Layer 1: Frontend -->
+  <rect x="40" y="24" width="1040" height="176" rx="16" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <circle cx="68" cy="50" r="4.5" fill="#6366f1"/>
+  <text x="82" y="55" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="700" letter-spacing="1" fill="#475569">FRONTEND - NEXT.JS</text>
+
+  <g font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif">
+    <rect x="68" y="76" width="234" height="96" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="86" y="108" font-size="15.5" font-weight="700" fill="#0f172a">Chat streaming</text>
+    <text x="86" y="131" font-size="12.5" fill="#64748b">pertanyaan bebas,</text>
+    <text x="86" y="150" font-size="12.5" fill="#64748b">jawaban bertahap</text>
+
+    <rect x="318" y="76" width="234" height="96" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="336" y="108" font-size="15.5" font-weight="700" fill="#0f172a">Grafik interaktif</text>
+    <text x="336" y="131" font-size="12.5" fill="#64748b">bar, line, dan pie</text>
+
+    <rect x="568" y="76" width="234" height="96" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="586" y="108" font-size="15.5" font-weight="700" fill="#0f172a">Jejak bukti</text>
+    <text x="586" y="131" font-size="12.5" fill="#64748b">kueri SQL dan</text>
+    <text x="586" y="150" font-size="12.5" fill="#64748b">sitasi dokumen</text>
+
+    <rect x="818" y="76" width="234" height="96" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="836" y="108" font-size="15.5" font-weight="700" fill="#0f172a">Data dan Dokumen</text>
+    <text x="836" y="131" font-size="12.5" fill="#64748b">skema, indeks,</text>
+    <text x="836" y="150" font-size="12.5" fill="#64748b">unggah berkas</text>
+  </g>
+
+  <!-- Arrow 1 -->
+  <line x1="560" y1="200" x2="560" y2="240" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="576" y="226" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="12.5" fill="#64748b">HTTP dan SSE</text>
+
+  <!-- Layer 2: API -->
+  <rect x="40" y="248" width="1040" height="176" rx="16" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <circle cx="68" cy="274" r="4.5" fill="#0ea5e9"/>
+  <text x="82" y="279" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="700" letter-spacing="1" fill="#475569">API - FASTAPI</text>
+
+  <g font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif">
+    <rect x="68" y="300" width="234" height="96" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="86" y="332" font-size="15.5" font-weight="700" fill="#0f172a">Chat dan thread</text>
+    <text x="86" y="355" font-size="12.5" fill="#64748b">POST /api/chat/stream</text>
+    <text x="86" y="374" font-size="12.5" fill="#64748b">(SSE)</text>
+
+    <rect x="318" y="300" width="234" height="96" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="336" y="332" font-size="15.5" font-weight="700" fill="#0f172a">Sumber data</text>
+    <text x="336" y="355" font-size="12.5" fill="#64748b">GET dan POST</text>
+    <text x="336" y="374" font-size="12.5" fill="#64748b">/api/sources</text>
+
+    <rect x="568" y="300" width="234" height="96" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="586" y="332" font-size="15.5" font-weight="700" fill="#0f172a">Riwayat</text>
+    <text x="586" y="355" font-size="12.5" fill="#64748b">GET /api/threads</text>
+    <text x="586" y="374" font-size="12.5" fill="#64748b">per percakapan</text>
+
+    <rect x="818" y="300" width="234" height="96" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="836" y="332" font-size="15.5" font-weight="700" fill="#0f172a">Health</text>
+    <text x="836" y="355" font-size="12.5" fill="#64748b">GET /api/health</text>
+    <text x="836" y="374" font-size="12.5" fill="#64748b">status layanan</text>
+  </g>
+
+  <!-- Arrow 2 -->
+  <line x1="560" y1="424" x2="560" y2="464" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="576" y="450" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="12.5" fill="#64748b">pemanggilan agen</text>
+
+  <!-- Layer 3: Agent -->
+  <rect x="40" y="472" width="1040" height="176" rx="16" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <circle cx="68" cy="498" r="4.5" fill="#10b981"/>
+  <text x="82" y="503" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="700" letter-spacing="1" fill="#475569">AGEN - LANGGRAPH REACT</text>
+
+  <g font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif">
+    <rect x="68" y="524" width="234" height="96" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="86" y="556" font-size="15.5" font-weight="700" fill="#0f172a">Siklus ReAct</text>
+    <text x="86" y="579" font-size="12.5" fill="#64748b">agen dan tool</text>
+    <text x="86" y="598" font-size="12.5" fill="#64748b">bergantian</text>
+
+    <rect x="318" y="524" width="234" height="96" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="336" y="556" font-size="15.5" font-weight="700" fill="#0f172a">Tiga tool</text>
+    <text x="336" y="579" font-size="12.5" fill="#64748b">SQL, dokumen,</text>
+    <text x="336" y="598" font-size="12.5" fill="#64748b">dan grafik</text>
+
+    <rect x="568" y="524" width="234" height="96" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="586" y="556" font-size="15.5" font-weight="700" fill="#0f172a">Guardrail</text>
+    <text x="586" y="579" font-size="12.5" fill="#64748b">SQL read-only,</text>
+    <text x="586" y="598" font-size="12.5" fill="#64748b">retry terbatas</text>
+
+    <rect x="818" y="524" width="234" height="96" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="836" y="556" font-size="15.5" font-weight="700" fill="#0f172a">Memori</text>
+    <text x="836" y="579" font-size="12.5" fill="#64748b">SQLite per thread</text>
+  </g>
+
+  <!-- Arrow 3 -->
+  <line x1="560" y1="648" x2="560" y2="688" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="576" y="674" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="12.5" fill="#64748b">baca data</text>
+
+  <!-- Layer 4: Data -->
+  <rect x="40" y="696" width="1040" height="180" rx="16" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <circle cx="68" cy="722" r="4.5" fill="#f59e0b"/>
+  <text x="82" y="727" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="700" letter-spacing="1" fill="#475569">DATA - PENYIMPANAN LOKAL</text>
+
+  <g font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif">
+    <rect x="140" y="748" width="400" height="104" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="160" y="782" font-size="15.5" font-weight="700" fill="#0f172a">DuckDB</text>
+    <text x="160" y="806" font-size="12.5" fill="#64748b">kueri OLAP read-only,</text>
+    <text x="160" y="826" font-size="12.5" fill="#64748b">hasil dibatasi 50 baris</text>
+
+    <rect x="580" y="748" width="400" height="104" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="600" y="782" font-size="15.5" font-weight="700" fill="#0f172a">Qdrant Local</text>
+    <text x="600" y="806" font-size="12.5" fill="#64748b">pencarian hybrid dense dan BM25,</text>
+    <text x="600" y="826" font-size="12.5" fill="#64748b">embedding berjalan lokal</text>
+  </g>
+
+  <text x="560" y="886" text-anchor="middle" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="12" fill="#94a3b8">Semua komponen berjalan lokal, tanpa Docker.</text>
+</svg>

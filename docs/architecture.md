@@ -15,40 +15,7 @@ It addresses all five operational question archetypes from the specification:
 
 ## 2. Layered Architecture & Dependency Direction
 
-```mermaid
-flowchart TB
-    subgraph UI["frontend/ (Next.js App Router + Tailwind + shadcn/ui)"]
-        Chat["Chat Stream & Starter Prompts"]
-        Trace["Collapsible SQL & Citation Evidence Drawer"]
-        Chart["Recharts Visualizer (Bar / Line / Pie)"]
-        Explorer["Data & Document Source Explorer"]
-    end
-
-    subgraph API["backend/app/api/ (FastAPI Thin HTTP + SSE Layer)"]
-        ChatRoute["POST /api/chat/stream (SSE)"]
-        ThreadRoute["GET /api/threads/{thread_id}"]
-        SourceRoute["GET & POST /api/sources"]
-        HealthRoute["GET /api/health"]
-    end
-
-    subgraph Agent["backend/app/agent/ (Thin LangGraph ReAct Core)"]
-        Graph["Cyclic StateGraph (agent <-> tools)"]
-        Prompt["Schema-Grounded System Prompt"]
-        Tools["3 Orthogonal Tools + Guardrails"]
-        Memory["SqliteSaver Thread Checkpointer"]
-    end
-
-    subgraph Data["backend/app/data/ (Storage & Ingestion Repositories)"]
-        DuckRepo["DuckDBRepository (read_only=True for Agent)"]
-        QdrantRepo["QdrantHybridRepository (FastEmbed Dense + BM25)"]
-        Seeder["Deterministic Payment Ops Seed & Parser"]
-    end
-
-    UI --> API
-    API --> Agent
-    API --> Data
-    Agent --> Data
-```
+![Layered architecture](architecture.svg)
 
 ### Strict Dependency Invariants (Enforced by `.harness/arch-rules.json`)
 1. `frontend/` communicates **only** with `backend/app/api/` via HTTP/SSE (`NEXT_PUBLIC_API_BASE_URL`). It never imports database clients or holds `DEEPSEEK_API_KEY`.
