@@ -3,7 +3,7 @@
 ## Last Updated
 
 - **Timestamp:** 2026-12-03 WIB
-- **Branch / Commit:** `main` (`983ed85`; `F10` changes uncommitted)
+- **Branch / Commit:** `main` (`9a7014a` for `F10`; repo clean and ready to push)
 
 ## Current Objective
 
@@ -37,9 +37,9 @@
 
 ## Next Session
 
-1. Run `bash scripts/clean-state-check.sh .` and commit `F10` atomically.
+1. Push the clean `main` branch to GitHub (`git push origin main`), then verify on the repository page.
 2. Launch backend (`uvicorn backend.app.main:app --reload --port 8000`) and frontend (`cd frontend && npm run dev`) for the live presentation.
-3. Push to GitHub (`git push origin main`) when ready, and rotate `DEEPSEEK_API_KEY` post-demo.
+3. Rotate `DEEPSEEK_API_KEY` after the interview demo.
 
 ## Recommended Next Step
 

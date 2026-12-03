@@ -3,7 +3,7 @@
 ## Current State
 
 - **Last Updated:** 2026-12-03
-- **Last Commit:** `983ed85` (F09) / F10 changes uncommitted | `init.sh` backend/arch baseline: `passing`; frontend verified via PowerShell
+- **Last Commit:** `b61bb60` + final state commit | `main` clean, 17 commits ahead of `origin/main`, push pending
 - **Current Objective:** Completed Feature `F10` (`Homepage Copy Simplification & Navbar Cleanup`) — **All 10/10 Features Complete (`VCR = 10/10 = 1.00`)**
 - **Active Feature:** None (`10` passing: `F01`–`F10`, `0` active — `VCR = 10/10 = 1.00`)
 - **Test Status:** Backend `pytest` (`55/55` passing incl. live DeepSeek, `ruff` 0 errors) | 3-Layer Eval (`100%` SQL Valid, `100%` Fact Match, `0.9167` Hybrid MRR, `0.997` Faithfulness, `1.000` Completeness) | Frontend `tsc`, `eslint`, `node --test` (`10/10` passing), and `next build` passing
